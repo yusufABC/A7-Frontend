@@ -29,6 +29,7 @@ export const adminRoutes: SidebarGroup[] = [
   {
     title: "Operations",
     items: [
+      { title: "Requests", url: "/admin/requests", icon: ClipboardList },
       {
         title: "Work orders",
         url: "/admin/work-orders",

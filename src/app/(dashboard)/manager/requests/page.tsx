@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/dashboard/route-placeholder";
+import { ReviewRequestList } from "@/components/modules/requests/review-request-list";
 
 export const metadata: Metadata = { title: "Request review" };
 
 export default function ManagerRequestsPage() {
-  return (
-    <RoutePlaceholder
-      title="Request review"
-      feature="F04"
-      description="Approve or decline incoming service requests."
-    />
-  );
+  return <ReviewRequestList basePath="/manager/requests" />;
 }

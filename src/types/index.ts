@@ -11,6 +11,22 @@ export type {
   VerifyEmailResult,
 } from "./auth.type";
 export type { Service } from "./service.type";
+export type {
+  ServiceRequest,
+  ServiceRequestAssignment,
+  ServiceRequestAttachment,
+  ServiceRequestCustomerDetail,
+  ServiceRequestCustomerSummary,
+  ServiceRequestDetail,
+  ServiceRequestListItem,
+  ServiceRequestListParams,
+  ServiceRequestServiceSummary,
+  ServiceRequestSortField,
+  ServiceRequestStatus,
+  ServiceRequestTechnicianContact,
+  ServiceRequestWorkOrder,
+  SortOrder,
+} from "./service-request.type";
 export type { SidebarGroup, SidebarItem } from "./sidebar.type";
 export type {
   PublicTechnician,
@@ -26,3 +42,9 @@ export type {
   UserStatus,
 } from "./user.type";
 export { ROLE_LABELS } from "./user.type";
+export type {
+  AppointmentStatus,
+  AssignmentStatus,
+  WorkOrderStatus,
+  WorkOrderSummary,
+} from "./work-order.type";
