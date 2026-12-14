@@ -13,6 +13,11 @@ export type {
 export type { Service } from "./service.type";
 export type { SidebarGroup, SidebarItem } from "./sidebar.type";
 export type {
+  PublicTechnician,
+  TechnicianFeedback,
+  TechnicianWorkingDays,
+} from "./technician.type";
+export type {
   AuthProvider,
   MeUser,
   Role,

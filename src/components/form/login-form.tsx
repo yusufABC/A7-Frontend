@@ -14,8 +14,8 @@ import { useLogin } from "@/hooks/auth";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { loginSchema } from "@/validation/auth.validation";
 
-export default function LoginForm() {
-  const loginMutation = useLogin();
+export default function LoginForm({ nextPath }: { nextPath?: string | null }) {
+  const loginMutation = useLogin(nextPath);
 
   const form = useForm({
     defaultValues: { email: "", password: "" },
@@ -26,7 +26,7 @@ export default function LoginForm() {
           toast.add({
             type: "success",
             title: "Signed in",
-            description: "Taking you to your workspace.",
+            description: "Your session is ready.",
           });
         },
         onError: (error) => {
@@ -147,7 +147,7 @@ export default function LoginForm() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <GoogleLoginButton />
+      <GoogleLoginButton nextPath={nextPath} />
 
       <p className="border-t border-border pt-5 text-sm text-muted-foreground">
         New to FSMS?{" "}

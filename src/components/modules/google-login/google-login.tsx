@@ -13,8 +13,8 @@ const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
  * Google Identity Services renders its own button, so the width is measured
  * from the container instead of hardcoded to keep mobile at 375 px intact.
  */
-function GoogleLoginButton() {
-  const googleLogin = useGoogleLogin();
+function GoogleLoginButton({ nextPath }: { nextPath?: string | null }) {
+  const googleLogin = useGoogleLogin(nextPath);
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(320);
 
@@ -65,7 +65,7 @@ function GoogleLoginButton() {
           toast.add({
             type: "success",
             title: "Signed in with Google",
-            description: "Taking you to your workspace.",
+            description: "Your session is ready.",
           });
         },
         onError: (error) => {

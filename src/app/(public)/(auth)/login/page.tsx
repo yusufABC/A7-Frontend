@@ -7,10 +7,17 @@ export const metadata: Metadata = {
   description: "Sign in to the FSMS dispatch desk.",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+  const nextPath = Array.isArray(next) ? next[0] : next;
+
   return (
     <GuestOnly>
-      <LoginForm />
+      <LoginForm nextPath={nextPath} />
     </GuestOnly>
   );
 }
