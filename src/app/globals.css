@@ -1,0 +1,248 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------------------------------------------------------------------------
+   Dispatch Desk tokens — light is the shipping theme, dark is defined now and
+   enabled later. Source of truth: design-system/fsms/MASTER.md
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* structure */
+  --background: #f4f6f7;
+  --surface: #ffffff;
+  --surface-muted: #e9eef0;
+  --border: #d3dbdf;
+  --border-strong: #b7c3c9;
+
+  /* text */
+  --foreground: #14181b;
+  --muted-foreground: #5a6770;
+
+  /* action */
+  --primary: #f2a104;
+  --primary-hover: #d98e00;
+  --primary-foreground: #1a1400;
+  --secondary: #22303a;
+  --secondary-foreground: #f7fafb;
+  --accent: #eef2f4;
+  --accent-foreground: #14181b;
+  --ring: #f2a104;
+
+  /* danger */
+  --destructive: #a0251b;
+  --destructive-foreground: #ffffff;
+
+  /* graphite chrome — identical in both themes */
+  --graphite: #14181b;
+  --graphite-hover: #222b30;
+  --graphite-text: #c9d3d8;
+
+  /* signal colors: soft surface + strong text */
+  --signal-success-bg: #e6f7f1;
+  --signal-success: #0b6b46;
+  --signal-warning-bg: #fff3d6;
+  --signal-warning: #8a5a00;
+  --signal-danger-bg: #fdecea;
+  --signal-danger: #a0251b;
+  --signal-info-bg: #e6f0ff;
+  --signal-info: #1d4ed8;
+  --signal-assigned-bg: #f1ebff;
+  --signal-assigned: #5b21b6;
+  --signal-arrived-bg: #e0f4f8;
+  --signal-arrived: #0e6e7e;
+  --signal-neutral-bg: #edf1f3;
+  --signal-neutral: #3d4a52;
+  --signal-done-bg: #1f9d6a;
+  --signal-done: #ffffff;
+
+  /* component aliases used by the primitives */
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --muted: var(--surface-muted);
+  --input: var(--border);
+
+  /* motion */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+}
+
+.dark {
+  --background: #0e1214;
+  --surface: #151b1e;
+  --surface-muted: #1c2428;
+  --border: #2a353a;
+  --border-strong: #3a474d;
+
+  --foreground: #e8eef0;
+  --muted-foreground: #9aa8af;
+
+  --primary: #ffb020;
+  --primary-hover: #ffc24d;
+  --primary-foreground: #1a1400;
+  --secondary: #22303a;
+  --secondary-foreground: #e8eef0;
+  --accent: #1c2428;
+  --accent-foreground: #e8eef0;
+  --ring: #ffb020;
+
+  --destructive: #ff8a7e;
+  --destructive-foreground: #1a0705;
+
+  --signal-success-bg: #123a2c;
+  --signal-success: #5fe0ae;
+  --signal-warning-bg: #3a2e0e;
+  --signal-warning: #ffd166;
+  --signal-danger-bg: #3b1714;
+  --signal-danger: #ff8a7e;
+  --signal-info-bg: #16243d;
+  --signal-info: #8bb8ff;
+  --signal-assigned-bg: #2a1e44;
+  --signal-assigned: #c4a7ff;
+  --signal-arrived-bg: #0f2e35;
+  --signal-arrived: #7adcea;
+  --signal-neutral-bg: #20292d;
+  --signal-neutral: #b7c3c9;
+  --signal-done-bg: #1f9d6a;
+  --signal-done: #06140f;
+}
+
+@theme inline {
+  /* colors */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-input: var(--input);
+
+  --color-graphite: var(--graphite);
+  --color-graphite-hover: var(--graphite-hover);
+  --color-graphite-text: var(--graphite-text);
+
+  --color-signal-success: var(--signal-success);
+  --color-signal-success-surface: var(--signal-success-bg);
+  --color-signal-warning: var(--signal-warning);
+  --color-signal-warning-surface: var(--signal-warning-bg);
+  --color-signal-danger: var(--signal-danger);
+  --color-signal-danger-surface: var(--signal-danger-bg);
+  --color-signal-info: var(--signal-info);
+  --color-signal-info-surface: var(--signal-info-bg);
+  --color-signal-assigned: var(--signal-assigned);
+  --color-signal-assigned-surface: var(--signal-assigned-bg);
+  --color-signal-arrived: var(--signal-arrived);
+  --color-signal-arrived-surface: var(--signal-arrived-bg);
+  --color-signal-neutral: var(--signal-neutral);
+  --color-signal-neutral-surface: var(--signal-neutral-bg);
+  --color-signal-done: var(--signal-done);
+  --color-signal-done-surface: var(--signal-done-bg);
+
+  /* typography */
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 14px;
+  --text-base--line-height: 21px;
+  --text-md: 16px;
+  --text-md--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 22px;
+  --text-xl--line-height: 30px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 34px;
+  --text-3xl: 36px;
+  --text-3xl--line-height: 42px;
+
+  /* radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-full: 999px;
+
+  /* elevation — borders first, shadows only for overlays */
+  --shadow-sm: 0 1px 2px rgba(20, 24, 27, 0.06);
+  --shadow-md: 0 8px 24px rgba(20, 24, 27, 0.1);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
