@@ -1,9 +1,20 @@
 import apiClient from "@/lib/apiClient";
 import type {
   ApiResponse,
+  AvailableTechnician,
   PublicTechnician,
   TechnicianFeedback,
 } from "@/types";
+
+export async function getAvailableTechnicians(
+  workOrderId: string,
+): Promise<AvailableTechnician[]> {
+  const response = await apiClient<ApiResponse<AvailableTechnician[]>>(
+    "/technicians/available",
+    { method: "GET", query: { workOrderId } },
+  );
+  return response.data;
+}
 
 export interface FeedbackListParams {
   page?: number;

@@ -1,0 +1,537 @@
+{
+  "info": {
+    "name": "FSMS - F06 Assignments and Appointments",
+    "description": "Postman collection for F06 technician assignment, dispatch, appointment rescheduling/cancellation, and role checks.\n\nSETUP\n1. Start the backend at http://localhost:5000 and import this JSON into Postman.\n2. Open the collection variables and set the manager, technician, and customer emails/passwords. Tokens are saved by the login requests and are not included here.\n3. Set workOrderId to a work order in AWAITING_ASSIGNMENT. Run GET available technicians, then use a matching technicianId from its response. Use the work order's customer preferredDateTime for startTime when it is present.\n4. Assignment creation and reassignment send only startTime; the backend calculates endTime from the service's estimated duration. For the direct PATCH reschedule API test, set rescheduleStartTime and rescheduleEndTime to future ISO timestamps with timezone offsets because that endpoint requires both values.\n5. Run the initial assignment requests in order. The POST request saves assignmentId and appointmentId from its response. Run technician requests with the assigned technician account.\n6. Reject/reassign requests require a separate pending assignment. Set rejectAssignmentId and reassignAssignmentId to that assignment, plus newTechnicianId and a future reassignStartTime. Appointment cancellation is destructive; use disposable test data.\n7. For the 409 test, set conflictWorkOrderId to another AWAITING_ASSIGNMENT work order and use a technician/time that overlaps a real scheduled visit.\n\nEXPECTED BEHAVIOR\n- Missing token returns 401; CUSTOMER access to assignment routes is forbidden. Technicians only see and act on their own assignments.\n- Assignment creation returns 201, sets the work order to ASSIGNED, and creates a PENDING assignment with a SCHEDULED appointment.\n- Accept returns 200, changes assignment to ACCEPTED and work order to SCHEDULED. Reject requires a 1-500 character reason, marks the appointment CANCELLED, and returns the work order to AWAITING_ASSIGNMENT.\n- Overlapping appointment requests return 409 without creating an assignment. The UI should show a clear time-slot conflict message.\n- KNOWN BACKEND LIMITATION: current reassign service cancels the existing appointment and creates another appointment with the same unique assignmentId. The backend may return a 500/unique-constraint error for reassigning an assignment that already has an appointment. This collection expects 200 so the defect is visible; reassign will pass after the backend service is corrected.\n\nAll requests use the documented /api/v1 routes. No passwords, tokens, or private credentials are embedded.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "managerEmail", "value": "" },
+    { "key": "managerPassword", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "technicianEmail", "value": "" },
+    { "key": "technicianPassword", "value": "" },
+    { "key": "technicianToken", "value": "" },
+    { "key": "customerEmail", "value": "" },
+    { "key": "customerPassword", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "workOrderId", "value": "" },
+    { "key": "technicianId", "value": "" },
+    { "key": "assignmentId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "startTime", "value": "2027-01-15T10:00:00+06:00" },
+    { "key": "rescheduleStartTime", "value": "2027-01-15T10:00:00+06:00" },
+    { "key": "rescheduleEndTime", "value": "2027-01-15T11:30:00+06:00" },
+    { "key": "rejectAssignmentId", "value": "" },
+    { "key": "reassignAssignmentId", "value": "" },
+    { "key": "newTechnicianId", "value": "" },
+    { "key": "reassignStartTime", "value": "2027-01-16T10:00:00+06:00" },
+    { "key": "conflictWorkOrderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Sign in",
+      "item": [
+        {
+          "name": "Login as MANAGER or ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Manager/Admin login succeeds', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.collectionVariables.set('managerToken', body.data.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{managerEmail}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as TECHNICIAN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Technician login succeeds', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.collectionVariables.set('technicianToken', body.data.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{technicianEmail}}\",\n  \"password\": \"{{technicianPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as CUSTOMER (for forbidden-role check)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Customer login succeeds', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.collectionVariables.set('customerToken', body.data.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Manager dispatch",
+      "item": [
+        {
+          "name": "GET /technicians/available?workOrderId=...",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Available technicians are returned', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  if (body.data.length > 0) pm.collectionVariables.set('technicianId', body.data[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/technicians/available?workOrderId={{workOrderId}}"
+          }
+        },
+        {
+          "name": "POST /work-orders/:id/assignment (assign and schedule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Technician is assigned and an appointment is created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('ASSIGNED');",
+                  "  pm.expect(body.data.assignment.status).to.eql('PENDING');",
+                  "  pm.expect(body.data.assignment.appointment.status).to.eql('SCHEDULED');",
+                  "  pm.collectionVariables.set('assignmentId', body.data.assignment.id);",
+                  "  pm.collectionVariables.set('appointmentId', body.data.assignment.appointment.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\",\n  \"startTime\": \"{{startTime}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/work-orders/{{workOrderId}}/assignment"
+          }
+        },
+        {
+          "name": "GET /assignments/:id (manager detail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Assignment detail includes appointment and work order', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.id).to.eql(pm.collectionVariables.get('assignmentId'));",
+                  "  pm.expect(body.data.appointment).to.have.property('startTime');",
+                  "  pm.expect(body.data.workOrder).to.have.property('serviceRequest');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/assignments/{{assignmentId}}"
+          }
+        },
+        {
+          "name": "PATCH /appointments/:id (reschedule)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Appointment is rescheduled', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(new Date(body.data.startTime).toISOString()).to.eql(new Date(pm.collectionVariables.get('rescheduleStartTime')).toISOString());",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startTime\": \"{{rescheduleStartTime}}\",\n  \"endTime\": \"{{rescheduleEndTime}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"
+          }
+        },
+        {
+          "name": "GET /assignments without token (expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing token is rejected', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/assignments",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "GET /assignments as CUSTOMER (expect 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Customer cannot access assignments', () => pm.expect([401, 403]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/assignments"
+          }
+        },
+        {
+          "name": "POST assignment in an overlapping slot (expect 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Overlapping appointment is rejected with conflict', () => {",
+                  "  pm.expect(pm.response.code).to.eql(409);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{technicianId}}\",\n  \"startTime\": \"{{startTime}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/work-orders/{{conflictWorkOrderId}}/assignment"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Technician response",
+      "item": [
+        {
+          "name": "GET /assignments (technician's own list)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Technician assignment list is returned', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.meta).to.have.property('total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/assignments?page=1&limit=10&sortBy=createdAt&sortOrder=desc"
+          }
+        },
+        {
+          "name": "POST /assignments/:id/accept (PENDING only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Assignment is accepted and work order is scheduled', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('ACCEPTED');",
+                  "  pm.expect(body.data.workOrder.status).to.eql('SCHEDULED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/assignments/{{assignmentId}}/accept"
+          }
+        },
+        {
+          "name": "GET /assignments/:id (technician detail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Technician can read their own assignment detail', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.id).to.eql(pm.collectionVariables.get('assignmentId'));",
+                  "  pm.expect(body.data.status).to.eql('ACCEPTED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/assignments/{{assignmentId}}"
+          }
+        },
+        {
+          "name": "POST /assignments/:id/reject with empty reason (expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejection requires a reason', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{technicianToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/assignments/{{rejectAssignmentId}}/reject"
+          }
+        },
+        {
+          "name": "POST /assignments/:id/reject (separate PENDING assignment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Assignment is rejected with reason', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('REJECTED');",
+                  "  pm.expect(body.data.appointment.status).to.eql('CANCELLED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{technicianToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejectionReason\": \"Unable to attend during this time window\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/assignments/{{rejectAssignmentId}}/reject"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Manager reassign and cancel",
+      "item": [
+        {
+          "name": "PATCH /assignments/:id (reassign rejected assignment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected assignment is assigned to another technician', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('PENDING');",
+                  "  pm.expect(body.data.appointment.status).to.eql('SCHEDULED');",
+                  "  pm.collectionVariables.set('appointmentId', body.data.appointment.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technicianId\": \"{{newTechnicianId}}\",\n  \"startTime\": \"{{reassignStartTime}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/assignments/{{reassignAssignmentId}}"
+          }
+        },
+        {
+          "name": "DELETE /appointments/:id (destructive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Appointment is cancelled', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('CANCELLED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

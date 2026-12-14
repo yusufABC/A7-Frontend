@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/dashboard/route-placeholder";
+import { TechnicianJobList } from "@/components/modules/work-orders/technician-job-list";
 
-export const metadata: Metadata = { title: "My jobs" };
+export const metadata: Metadata = {
+  title: "My jobs",
+  description: "Review assigned visits and update work-order progress.",
+};
 
 export default function TechnicianJobsPage() {
-  return (
-    <RoutePlaceholder
-      title="My jobs"
-      feature="F05"
-      description="Move each job through arrival, work, and completion."
-    />
-  );
+  return <TechnicianJobList />;
 }

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/dashboard/route-placeholder";
+import { AssignmentList } from "@/components/modules/assignments/assignment-list";
 
-export const metadata: Metadata = { title: "Assignments" };
+export const metadata: Metadata = {
+  title: "Assignments",
+  description: "Review and respond to technician assignments.",
+};
 
 export default function TechnicianAssignmentsPage() {
-  return (
-    <RoutePlaceholder
-      title="Assignments"
-      feature="F06"
-      description="Accept or decline the jobs your dispatcher sends you."
-    />
-  );
+  return <AssignmentList />;
 }

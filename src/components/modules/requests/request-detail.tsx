@@ -6,12 +6,10 @@ import { useParams } from "next/navigation";
 import { Breadcrumb } from "@/components/modules/public/breadcrumb";
 import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { CancelRequestDialog } from "@/components/modules/requests/cancel-request-dialog";
-import {
-  RequestStatusBadge,
-  WorkOrderStatusBadge,
-} from "@/components/modules/requests/request-status-badge";
+import { RequestStatusBadge } from "@/components/modules/requests/request-status-badge";
 import { RequestTimeline } from "@/components/modules/requests/request-timeline";
 import { ReviewRequestPanel } from "@/components/modules/requests/review-request-panel";
+import { WorkOrderDetail } from "@/components/modules/work-orders/work-order-detail";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/hooks/auth";
@@ -114,8 +112,6 @@ export function RequestDetail({ basePath }: { basePath: string }) {
   const canReview =
     (user?.role === "MANAGER" || user?.role === "ADMIN") &&
     request.status === "PENDING_REVIEW";
-
-  const technician = request.workOrder?.assignment?.technician;
 
   return (
     <div className="flex flex-col gap-5">
@@ -230,43 +226,7 @@ export function RequestDetail({ basePath }: { basePath: string }) {
           </section>
 
           {request.workOrder ? (
-            <section className="rounded-lg border border-border bg-surface p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-md font-semibold text-foreground">
-                    Work order
-                  </h2>
-                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-                    #{request.workOrder.id.slice(0, 8)}
-                  </p>
-                </div>
-                <WorkOrderStatusBadge status={request.workOrder.status} />
-              </div>
-
-              {technician ? (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  Technician:{" "}
-                  <span className="font-medium text-foreground">
-                    {technician.user.name}
-                  </span>
-                  {request.workOrder.assignment?.appointment?.startTime ? (
-                    <>
-                      <br />
-                      Visit:{" "}
-                      <span className="font-mono tabular-nums">
-                        {formatDateTime(
-                          request.workOrder.assignment.appointment.startTime,
-                        )}
-                      </span>
-                    </>
-                  ) : null}
-                </p>
-              ) : (
-                <p className="mt-4 text-sm text-muted-foreground">
-                  No technician is assigned yet.
-                </p>
-              )}
-            </section>
+            <WorkOrderDetail id={request.workOrder.id} embedded />
           ) : null}
         </div>
 
@@ -285,14 +245,6 @@ export function RequestDetail({ basePath }: { basePath: string }) {
               requestId={request.id}
               serviceName={request.serviceNameSnapshot}
             />
-          ) : null}
-
-          {request.status === "APPROVED" && request.workOrder ? (
-            <div className="flex flex-col gap-2">
-              <p className="rounded-md border border-border bg-surface-muted px-3 py-2.5 text-sm text-muted-foreground">
-                Estimates and invoices open in their future feature screens.
-              </p>
-            </div>
           ) : null}
         </aside>
       </div>

@@ -1,0 +1,492 @@
+{
+  "info": {
+    "name": "FSMS - F05 Work Orders",
+    "description": "F05 Postman collection for the FSMS work-order monitor, role-protected detail, technician lifecycle, service report upload, estimate/invoice reads, and manager cancellation.\n\nSETUP\n1. Start the backend at http://localhost:5000 and import this JSON into Postman.\n2. Open collection variables and set the test account emails/passwords. Keep tokens blank; the login requests below save access tokens automatically.\n3. Run the matching login request for each role.\n4. Copy a valid work-order ID from the Manager/Admin list response into workOrderId. Set customerWorkOrderId to a work order owned by the logged-in customer, and foreignWorkOrderId to one owned by a different customer. For action requests, set the separate ID variables to records in the exact required status.\n5. Run requests individually. Cancellation and report submission change persistent data.\n\nSTATUS PRECONDITIONS\n- Mark arrived: TECHNICIAN token; work order must be SCHEDULED and assigned to that technician.\n- Start work: TECHNICIAN token; work order must be ESTIMATE_APPROVED.\n- Submit report: TECHNICIAN token; work order must be IN_PROGRESS and have an approved estimate. The backend expects a multipart field named data containing JSON; add zero to five optional files using the attachments field (JPEG/PNG/PDF, at most 5 MB each). Success creates the service report and invoice and sets WORK_COMPLETED.\n- Cancel: MANAGER or ADMIN token; use a non-terminal work order before WORK_COMPLETED and provide a non-empty reason (maximum 500 characters). This also cancels the linked request/assignment/appointment where applicable.\n- Invoice read: only succeeds after the invoice exists (normally WORK_COMPLETED or COMPLETED).\n\nROLE/OWNERSHIP CHECKS\n- GET /work-orders list is MANAGER/ADMIN only. GET /assignments is scoped to the logged-in TECHNICIAN. GET /work-orders/:id enforces CUSTOMER ownership and TECHNICIAN assignment ownership. Run the unauthorized and foreign-owner checks with valid IDs.\n\nBase URL defaults to http://localhost:5000. No credentials or tokens are included in this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "managerEmail", "value": "" },
+    { "key": "managerPassword", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "technicianEmail", "value": "" },
+    { "key": "technicianPassword", "value": "" },
+    { "key": "technicianToken", "value": "" },
+    { "key": "customerEmail", "value": "" },
+    { "key": "customerPassword", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "workOrderId", "value": "" },
+    { "key": "customerWorkOrderId", "value": "" },
+    { "key": "foreignWorkOrderId", "value": "" },
+    { "key": "arriveWorkOrderId", "value": "" },
+    { "key": "startWorkOrderId", "value": "" },
+    { "key": "reportWorkOrderId", "value": "" },
+    { "key": "invalidReportWorkOrderId", "value": "" },
+    { "key": "cancelWorkOrderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Sign in",
+      "item": [
+        {
+          "name": "Login as MANAGER or ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Manager/Admin login succeeds', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.collectionVariables.set('managerToken', body.data.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{managerEmail}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as TECHNICIAN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Technician login succeeds', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.collectionVariables.set('technicianToken', body.data.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{technicianEmail}}\",\n  \"password\": \"{{technicianPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Login as CUSTOMER",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Customer login succeeds', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.collectionVariables.set('customerToken', body.data.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Lists and detail",
+      "item": [
+        {
+          "name": "GET /work-orders (MANAGER/ADMIN list)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Work-order list succeeds with pagination', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.meta).to.have.property('totalPages');",
+                  "  if (body.data.length > 0) pm.collectionVariables.set('workOrderId', body.data[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders?page=1&limit=10&sortBy=createdAt&sortOrder=desc"
+          }
+        },
+        {
+          "name": "GET /assignments (TECHNICIAN's own jobs)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Technician assignment list is returned', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.meta).to.have.property('total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }],
+            "url": "{{baseUrl}}/api/v1/assignments?page=1&limit=10&sortBy=createdAt&sortOrder=desc"
+          }
+        },
+        {
+          "name": "GET /work-orders/:id (Manager detail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Work-order detail includes service request and status', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.id).to.eql(pm.collectionVariables.get('workOrderId'));",
+                  "  pm.expect(body.data.serviceRequest).to.have.property('serviceNameSnapshot');",
+                  "  pm.expect(body.data).to.have.property('estimates');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders/{{workOrderId}}"
+          }
+        },
+        {
+          "name": "GET /work-orders/:id (Customer-owned detail)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Customer can read their own work order', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.id).to.eql(pm.collectionVariables.get('customerWorkOrderId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders/{{customerWorkOrderId}}"
+          }
+        },
+        {
+          "name": "GET /work-orders/:id (Customer foreign-owner check - expect 403/404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Customer cannot read another customer work order', () => {",
+                  "  pm.expect([403, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders/{{foreignWorkOrderId}}"
+          }
+        },
+        {
+          "name": "GET /work-orders/:id (No token - expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Missing token is rejected', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/work-orders/{{workOrderId}}",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Technician lifecycle (use separate IDs at each status)",
+      "item": [
+        {
+          "name": "POST /work-orders/:id/arrive (SCHEDULED only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Arrival is recorded', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('ARRIVED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders/{{arriveWorkOrderId}}/arrive"
+          }
+        },
+        {
+          "name": "POST /work-orders/:id/start (ESTIMATE_APPROVED only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Work starts after estimate approval', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('IN_PROGRESS');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders/{{startWorkOrderId}}/start"
+          }
+        },
+        {
+          "name": "POST /work-orders/:id/report (IN_PROGRESS only; multipart)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Report creates an invoice and completes field work', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.serviceReport).to.be.an('object');",
+                  "  pm.expect(body.data.invoice).to.be.an('object');",
+                  "  pm.expect(body.data.invoice.status).to.eql('UNPAID');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "data",
+                  "value": "{\"diagnosis\":\"Refrigerant level was low\",\"workPerformed\":\"Repaired the leak and recharged the unit\",\"laborHours\":2.5,\"notes\":\"Unit tested after repair\",\"items\":[{\"name\":\"Refrigerant\",\"quantity\":1,\"customerProvided\":false}]}",
+                  "type": "text"
+                },
+                { "key": "attachments", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/work-orders/{{reportWorkOrderId}}/report"
+          }
+        },
+        {
+          "name": "POST /work-orders/:id/report (invalid data - expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Invalid report data is rejected', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "data", "value": "{\"diagnosis\":\"\",\"workPerformed\":\"\",\"laborHours\":0,\"items\":[]}", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/work-orders/{{invalidReportWorkOrderId}}/report"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Estimates and invoice reads",
+      "item": [
+        {
+          "name": "GET /work-orders/:id/estimates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Estimate versions are returned', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders/{{workOrderId}}/estimates"
+          }
+        },
+        {
+          "name": "GET /work-orders/:id/invoice (after report submission)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Generated invoice is readable', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.have.property('totalAmount');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{managerToken}}" }],
+            "url": "{{baseUrl}}/api/v1/work-orders/{{reportWorkOrderId}}/invoice"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Manager cancellation (destructive; use disposable record)",
+      "item": [
+        {
+          "name": "POST /work-orders/:id/cancel (missing reason - expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Missing cancellation reason is rejected', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/v1/work-orders/{{cancelWorkOrderId}}/cancel"
+          }
+        },
+        {
+          "name": "POST /work-orders/:id/cancel (with required reason)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Work order is cancelled', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.status).to.eql('CANCELLED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Customer requested cancellation due to a schedule change\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/v1/work-orders/{{cancelWorkOrderId}}/cancel"
+          }
+        }
+      ]
+    }
+  ]
+}

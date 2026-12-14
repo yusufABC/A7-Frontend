@@ -1,5 +1,17 @@
 export type { ApiErrorBody, ApiMeta, ApiResponse } from "./api.type";
 export type {
+  AppointmentActionResponse,
+  RescheduleAppointmentPayload,
+} from "./appointment.type";
+export type {
+  AssignmentActionResponse,
+  AssignmentDetail,
+  AssignTechnicianPayload,
+  AvailableTechnician,
+  RejectAssignmentPayload,
+  WorkOrderAssignmentResponse,
+} from "./assignment.type";
+export type {
   AuthTokens,
   ForgotPasswordPayload,
   GoogleLoginPayload,
@@ -44,7 +56,34 @@ export type {
 export { ROLE_LABELS } from "./user.type";
 export type {
   AppointmentStatus,
+  AssignmentListParams,
+  AssignmentSortField,
   AssignmentStatus,
+  EstimateItem,
+  EstimateItemType,
+  EstimateStatus,
+  InvoiceItem,
+  InvoiceStatus,
+  ServiceReportItem,
+  ServiceReportItemPayload,
+  ServiceReportPayload,
+  TechnicianJobAssignment,
+  WorkOrderAppointment,
+  WorkOrderAssignment,
+  WorkOrderAttachment,
+  WorkOrderCustomer,
+  WorkOrderDetail,
+  WorkOrderEstimate,
+  WorkOrderFeedback,
+  WorkOrderInvoice,
+  WorkOrderListItem,
+  WorkOrderListParams,
+  WorkOrderRequestDetail,
+  WorkOrderRequestSummary,
+  WorkOrderService,
+  WorkOrderServiceReport,
+  WorkOrderSortField,
   WorkOrderStatus,
   WorkOrderSummary,
+  WorkOrderTechnician,
 } from "./work-order.type";
