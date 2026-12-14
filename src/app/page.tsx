@@ -1,7 +1,9 @@
 "use client";
 
 import { CircleAlert, CircleCheck, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteNavbar } from "@/components/layout/site-navbar";
 import { Badge, BadgeDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,23 +45,7 @@ const BUILD_ITEMS = [
 export default function FoundationCheckPage() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-graphite-hover bg-graphite">
-        <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <span
-            aria-hidden="true"
-            className="h-5 w-[3px] rounded-full bg-primary"
-          />
-          <span className="font-mono text-sm font-semibold text-white">
-            FSMS
-          </span>
-          <span className="hidden text-sm text-graphite-text sm:inline">
-            Field service management
-          </span>
-          <span className="ml-auto font-mono text-xs text-graphite-text">
-            F00 foundation
-          </span>
-        </div>
-      </header>
+      <SiteNavbar />
 
       <main
         id="main"
@@ -114,8 +100,8 @@ export default function FoundationCheckPage() {
         </section>
 
         <p className="mt-10 border-t border-border pt-5 text-sm text-muted-foreground">
-          Next step: F01 adds email and password sign-in, email verification,
-          and Google sign-in.
+          Next step: F03 replaces this smoke test with the public site and the
+          service catalog.
         </p>
       </main>
     </div>
@@ -319,9 +305,14 @@ function SessionPanel() {
               No session cookie was sent with the request.
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              A 401 response is the correct result while signed out. Sign-in
-              arrives in F01, then this panel shows the account behind the
-              cookie.
+              A 401 response is the correct result while signed out. Sign in at{" "}
+              <Link
+                href="/login"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                /login
+              </Link>{" "}
+              to show the account behind the cookie.
             </p>
           </>
         ) : null}

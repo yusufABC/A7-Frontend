@@ -25,6 +25,22 @@ export interface User {
   updatedAt: string;
 }
 
+/**
+ * `GET /auth/me` includes the technician profile. Only the fields auth needs
+ * are listed here; F11 owns the full technician profile type.
+ */
+export interface TechnicianSummary {
+  id: string;
+  professionalTitle: string;
+  yearsOfExperience: number;
+  bio: string | null;
+  isDeleted: boolean;
+}
+
+export interface MeUser extends User {
+  technician: TechnicianSummary | null;
+}
+
 export const ROLE_LABELS: Record<Role, string> = {
   CUSTOMER: "Customer",
   TECHNICIAN: "Technician",

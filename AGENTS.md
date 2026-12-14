@@ -73,7 +73,7 @@ unfamiliar API before using it.
 - Query keys: `["module","list",params]`, `["module","detail",id]`.
 - Invalidate only the affected keys after a mutation.
 - Guards: `(dashboard)/layout.tsx` → AuthGuard; each role layout → RoleGuard.
-  MANAGER layout also allows ADMIN. Sidebar menu is chosen from the real `user.role`.
+  Sidebar menu is chosen from the real `user.role`.
 - Forms: TanStack Form + Zod. Server errors → toast; field errors inline.
 - Uploads: `FormData`, 5 MB per file, show size/type errors before submit.
 - Show status-dependent actions only when the backend status machine allows them.

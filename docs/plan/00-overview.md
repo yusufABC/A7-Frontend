@@ -116,7 +116,7 @@ src/
       layout.tsx            # AuthGuard
       customer/...          # RoleGuard CUSTOMER
       technician/...        # RoleGuard TECHNICIAN
-      manager/...           # RoleGuard MANAGER + ADMIN
+      manager/...           # RoleGuard MANAGER
       admin/...             # RoleGuard ADMIN
 ```
 

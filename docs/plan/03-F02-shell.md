@@ -37,10 +37,11 @@ src/app/(dashboard)/admin/layout.tsx
 - `(dashboard)/layout.tsx` → `<AuthGuard>` (logged in only).
 - `customer/layout.tsx` → `<RoleGuard roles={["CUSTOMER"]}>` + `<DashboardShell>`.
 - `technician/layout.tsx` → `["TECHNICIAN"]`.
-- `manager/layout.tsx` → `["MANAGER", "ADMIN"]`.
+- `manager/layout.tsx` → `["MANAGER"]`.
 - `admin/layout.tsx` → `["ADMIN"]`.
 - Use the AuthGuard/RoleGuard logic pattern from the reference:
-  `useGetMe()` → pending spinner → error/!user redirect `/login` → role mismatch `<AccessDenied />`.
+  `useGetMe()` → pending spinner → error/!user redirect `/login` → role mismatch
+  `<AccessDenied />` (renders a page-not-found screen for that account).
 - Logout lives in `UserMenu` (F01 hook) → `/login`.
 
 **Design:** build the shell from `design-system/fsms/MASTER.md`. The sidebar, topbar,
@@ -48,7 +49,8 @@ spacing, icons, and active states must be designed fresh — do not copy the ref
 layout or styling.
 
 `DashboardShell` must render the sidebar based on the **actual** `user.role` from
-`useGetMe()` (not a hardcoded prop), because ADMIN also accesses `/manager`.
+`useGetMe()` (not a hardcoded prop), so shared routes such as `/services` and
+`/settings/profile` still show the account's own menu.
 
 ## 4. Sidebar routes
 
@@ -109,8 +111,8 @@ replaces its own placeholder.
 ## 7. Done criteria
 
 - [ ] Logged-out visit to any dashboard URL redirects to `/login`.
-- [ ] CUSTOMER cannot open `/manager` or `/admin` (AccessDenied).
-- [ ] ADMIN can open `/manager` and sees the manager menu.
+- [ ] CUSTOMER cannot open `/manager` or `/admin`; the page-not-found screen shows.
+- [ ] ADMIN cannot open `/manager`; `/manager` is MANAGER-only.
 - [ ] Sidebar highlights the active item.
 - [ ] Logout from the user menu works.
 - [ ] Build passes.
