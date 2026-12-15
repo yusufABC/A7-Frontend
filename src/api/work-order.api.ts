@@ -4,7 +4,6 @@ import type {
   ApiResponse,
   ServiceReportPayload,
   WorkOrderDetail,
-  WorkOrderEstimate,
   WorkOrderInvoice,
   WorkOrderListItem,
   WorkOrderListParams,
@@ -89,16 +88,6 @@ export async function submitServiceReport(
   const response = await apiClient<ApiResponse<unknown>>(
     `/work-orders/${id}/report`,
     { method: "POST", body: formData },
-  );
-  return response.data;
-}
-
-export async function getWorkOrderEstimates(
-  id: string,
-): Promise<WorkOrderEstimate[]> {
-  const response = await apiClient<ApiResponse<WorkOrderEstimate[]>>(
-    `/work-orders/${id}/estimates`,
-    { method: "GET" },
   );
   return response.data;
 }

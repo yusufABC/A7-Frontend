@@ -1,0 +1,262 @@
+{
+  "info": {
+    "_postman_id": "bb6d7f0f-1e07-4d3e-979d-1e5d96d76407",
+    "name": "FSMS — F07 Estimates",
+    "description": "## Setup\n1. Import this collection into Postman.\n2. Set the collection variables `baseUrl`, `accessToken`, `workOrderId`, and `estimateId`. `baseUrl` defaults to `http://localhost:5000/api/v1`.\n3. Sign in through the existing auth endpoint as the appropriate account and copy its access token into `accessToken`. Do not export or share a collection containing a real token.\n4. Use a work order assigned to the technician for create requests. Use its owner customer token for customer decisions; manager/admin tokens can read estimates only.\n\n## Suggested flow\n- Run **Create estimate (technician)**. The test saves its returned estimate ID to `estimateId`.\n- Run **Get estimates for work order** and confirm the new version is `SENT`.\n- Run **Request revision (customer)** with the current `estimateId`.\n- Run **Create revised estimate (technician)**. The test updates `estimateId` to the new version.\n- Run **Approve estimate (customer)** to approve the revised version.\n\n**Reject is an alternate terminal decision:** run it against a different latest `SENT` estimate instead of approving it. When work has not started, rejection closes the work order as `CLOSED_NO_WORK`; after earlier work/estimates, it remains `IN_PROGRESS`. The backend exposes estimates per work order and has no global `GET /estimates` endpoint, so manager browsing uses the paginated work-order view in the frontend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "REPLACE_WITH_ACCESS_TOKEN",
+      "type": "string"
+    },
+    {
+      "key": "workOrderId",
+      "value": "REPLACE_WITH_WORK_ORDER_ID",
+      "type": "string"
+    },
+    {
+      "key": "estimateId",
+      "value": "REPLACE_WITH_ESTIMATE_ID",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create estimate (technician)",
+      "description": "Send a first estimate for a work order assigned to the signed-in technician. The response test stores `data.id` as the collection's `estimateId`.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"validUntil\": \"2027-01-15T23:59:59.000Z\",\n  \"items\": [\n    {\n      \"name\": \"Diagnostic labor\",\n      \"quantity\": 1.5,\n      \"unitPrice\": 1200,\n      \"type\": \"LABOR\",\n      \"customerProvided\": false\n    },\n    {\n      \"name\": \"Replacement filter\",\n      \"quantity\": 1,\n      \"unitPrice\": 450,\n      \"type\": \"MATERIAL\",\n      \"customerProvided\": false\n    },\n    {\n      \"name\": \"Customer-provided hose\",\n      \"quantity\": 1,\n      \"unitPrice\": 200,\n      \"type\": \"MATERIAL\",\n      \"customerProvided\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{{workOrderId}}/estimates",
+          "host": ["{{baseUrl}}"],
+          "path": ["work-orders", "{{workOrderId}}", "estimates"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('estimate was created', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.status).to.eql('SENT');",
+              "  pm.expect(body.data.versionNumber).to.be.a('number');",
+              "  pm.collectionVariables.set('estimateId', body.data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get estimates for work order",
+      "description": "Read estimate versions for this work order. The assigned technician, owning customer, manager, or admin can read it.",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{{workOrderId}}/estimates",
+          "host": ["{{baseUrl}}"],
+          "path": ["work-orders", "{{workOrderId}}", "estimates"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('estimate history is returned', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Request revision (customer)",
+      "description": "Request changes to the current `SENT` estimate as its owning customer. The note is optional and limited to 1000 characters.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"note\": \"Please confirm whether the replacement filter is required.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/estimates/{{estimateId}}/revision",
+          "host": ["{{baseUrl}}"],
+          "path": ["estimates", "{{estimateId}}", "revision"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('revision request was recorded', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.status).to.eql('REVISION_REQUESTED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create revised estimate (technician)",
+      "description": "After the customer requests a revision, send a new version as the assigned technician. The response test replaces `estimateId` with the new version's ID.",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"name\": \"Diagnostic labor\",\n      \"quantity\": 1.5,\n      \"unitPrice\": 1200,\n      \"type\": \"LABOR\",\n      \"customerProvided\": false\n    },\n    {\n      \"name\": \"Replacement filter\",\n      \"quantity\": 1,\n      \"unitPrice\": 450,\n      \"type\": \"MATERIAL\",\n      \"customerProvided\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/work-orders/{{workOrderId}}/estimates",
+          "host": ["{{baseUrl}}"],
+          "path": ["work-orders", "{{workOrderId}}", "estimates"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('revised estimate was created', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.status).to.eql('SENT');",
+              "  pm.expect(body.data.versionNumber).to.be.above(1);",
+              "  pm.collectionVariables.set('estimateId', body.data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approve estimate (customer)",
+      "description": "Approve the latest `SENT` estimate as the owning customer. Do not run Reject against the same estimate afterward.",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/estimates/{{estimateId}}/approve",
+          "host": ["{{baseUrl}}"],
+          "path": ["estimates", "{{estimateId}}", "approve"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('estimate was approved', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.status).to.eql('APPROVED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject estimate (customer — alternate flow)",
+      "description": "Use this instead of Approve for a separate latest `SENT` estimate. The owning customer must be signed in. Rejection is terminal for this estimate.",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/estimates/{{estimateId}}/reject",
+          "host": ["{{baseUrl}}"],
+          "path": ["estimates", "{{estimateId}}", "reject"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('estimate was rejected', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.status).to.eql('REJECTED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 import { CircleAlert, FileQuestion, MapPin, Paperclip } from "lucide-react";
 import Link from "next/link";
+import { EstimateList } from "@/components/modules/estimates/estimate-list";
 import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { ServiceReportForm } from "@/components/modules/work-orders/service-report-form";
 import { WorkOrderActions } from "@/components/modules/work-orders/work-order-actions";
@@ -11,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/hooks/auth";
 import { useWorkOrder } from "@/hooks/work-order";
 import { getApiErrorMessage, getApiStatusCode } from "@/lib/apiError";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney, formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 function WorkOrderSkeleton({ embedded }: { embedded: boolean }) {
@@ -331,55 +332,12 @@ export function WorkOrderDetail({
           </DetailSection>
 
           <DetailSection title="Estimates">
-            {workOrder.estimates.length ? (
-              <ul className="space-y-3">
-                {workOrder.estimates.map((estimate) => (
-                  <li
-                    key={estimate.id}
-                    className="rounded-md border border-border p-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="font-medium text-foreground">
-                          Estimate version {estimate.versionNumber}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {formatDateTime(estimate.createdAt)}
-                        </p>
-                      </div>
-                      <span className="rounded-full border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-foreground">
-                        {estimate.status.toLowerCase().replaceAll("_", " ")}
-                      </span>
-                    </div>
-                    <p className="mt-3 font-mono text-sm tabular-nums text-foreground">
-                      {formatMoney(estimate.totalAmount)}
-                    </p>
-                    <ul className="mt-2 divide-y divide-border text-sm">
-                      {estimate.items.map((item) => (
-                        <li
-                          key={item.id}
-                          className="flex flex-wrap justify-between gap-2 py-2 text-muted-foreground"
-                        >
-                          <span>
-                            {item.name}
-                            {item.customerProvided
-                              ? " · customer provided"
-                              : ""}
-                          </span>
-                          <span className="font-mono tabular-nums text-foreground">
-                            {item.quantity} × {formatMoney(item.unitPrice)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No estimate has been sent yet.
-              </p>
-            )}
+            <EstimateList
+              estimates={workOrder.estimates}
+              workOrderId={workOrder.id}
+              role={user?.role}
+              workOrderStatus={workOrder.status}
+            />
           </DetailSection>
 
           {showInvoice ? (
@@ -402,6 +360,10 @@ export function WorkOrderDetail({
                       >
                         <span>
                           {item.name}
+                          <span className="text-xs">
+                            {" "}
+                            · qty {formatQuantity(item.quantity)}
+                          </span>
                           {item.customerProvided ? " · customer provided" : ""}
                         </span>
                         <span className="font-mono tabular-nums text-foreground">

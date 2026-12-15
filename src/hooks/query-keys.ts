@@ -23,6 +23,12 @@ export const queryKeys = {
     feedbacks: (id: string, params: Record<string, unknown> = {}) =>
       ["technicians", "feedbacks", id, params] as const,
   },
+  estimates: {
+    lists: () => ["estimates", "list"] as const,
+    list: (params: Record<string, unknown> = {}) =>
+      ["estimates", "list", params] as const,
+    workOrder: (id: string) => ["estimates", "work-order", id] as const,
+  },
   // Owned by F05/F14; declared here so F04 can invalidate them precisely.
   workOrders: {
     all: () => ["work-orders"] as const,

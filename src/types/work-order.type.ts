@@ -1,3 +1,12 @@
+import type { WorkOrderEstimate } from "./estimate.type";
+
+export type {
+  EstimateItem,
+  EstimateItemType,
+  EstimateStatus,
+  WorkOrderEstimate,
+} from "./estimate.type";
+
 export type WorkOrderStatus =
   | "AWAITING_ASSIGNMENT"
   | "ASSIGNED"
@@ -17,14 +26,6 @@ export type AssignmentStatus =
   | "REJECTED"
   | "CANCELLED";
 export type AppointmentStatus = "SCHEDULED" | "CANCELLED";
-export type EstimateStatus =
-  | "SENT"
-  | "REVISION_REQUESTED"
-  | "SUPERSEDED"
-  | "APPROVED"
-  | "REJECTED"
-  | "EXPIRED";
-export type EstimateItemType = "LABOR" | "MATERIAL";
 export type InvoiceStatus = "UNPAID" | "PAID";
 
 export type WorkOrderSortField = "status" | "createdAt" | "updatedAt";
@@ -122,25 +123,6 @@ export interface WorkOrderRequestDetail extends WorkOrderRequestSummary {
   attachments: WorkOrderAttachment[] | null;
   customerId: string;
   service: WorkOrderService;
-}
-
-export interface EstimateItem {
-  id: string;
-  name: string;
-  quantity: string;
-  unitPrice: string;
-  type: EstimateItemType;
-  customerProvided: boolean;
-}
-
-export interface WorkOrderEstimate {
-  id: string;
-  versionNumber: number;
-  status: EstimateStatus;
-  totalAmount: string;
-  validUntil: string | null;
-  createdAt: string;
-  items: EstimateItem[];
 }
 
 export interface ServiceReportItem {

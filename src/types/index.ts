@@ -22,6 +22,18 @@ export type {
   VerifyEmailPayload,
   VerifyEmailResult,
 } from "./auth.type";
+export type {
+  CreateEstimatePayload,
+  EstimateActionResponse,
+  EstimateItem,
+  EstimateItemPayload,
+  EstimateItemType,
+  EstimateListItem,
+  EstimateListParams,
+  EstimateStatus,
+  RequestEstimateRevisionPayload,
+  WorkOrderEstimate,
+} from "./estimate.type";
 export type { Service } from "./service.type";
 export type {
   ServiceRequest,
@@ -59,9 +71,6 @@ export type {
   AssignmentListParams,
   AssignmentSortField,
   AssignmentStatus,
-  EstimateItem,
-  EstimateItemType,
-  EstimateStatus,
   InvoiceItem,
   InvoiceStatus,
   ServiceReportItem,
@@ -73,7 +82,6 @@ export type {
   WorkOrderAttachment,
   WorkOrderCustomer,
   WorkOrderDetail,
-  WorkOrderEstimate,
   WorkOrderFeedback,
   WorkOrderInvoice,
   WorkOrderListItem,

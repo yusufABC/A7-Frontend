@@ -46,11 +46,14 @@ src/app/(dashboard)/manager/estimates/page.tsx
 
 ## 5. Create estimate form (technician)
 
-- Dynamic item rows: name, type (LABOR/MATERIAL), quantity, unit price,
+- Dynamic item rows: name, type (LABOR/MATERIAL), quantity, amount (BDT),
   `customerProvided` checkbox, remove row.
-- Live line total (`quantity * unitPrice`) and grand total.
+- Live row amount and grand total. Each row bills the entered `unitPrice`
+  (field name kept for the API); quantity is recorded but not multiplied
+  (deliberate deviation from the original spec formula).
 - Optional `validUntil` date.
-- At least 1 item required; quantity > 0; unitPrice ≥ 0.
+- At least 1 item required; quantity > 0; unitPrice ≥ 0 (billed as the row
+  amount, not per-unit).
 - Show current version number and previous versions (read-only).
 - Extra work while `IN_PROGRESS` is allowed → same form, note in UI.
 

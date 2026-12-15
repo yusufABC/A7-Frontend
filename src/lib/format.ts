@@ -4,6 +4,10 @@ const moneyFormatter = new Intl.NumberFormat("en-BD", {
   maximumFractionDigits: 2,
 });
 
+const quantityFormatter = new Intl.NumberFormat("en-BD", {
+  maximumFractionDigits: 3,
+});
+
 const dateFormatter = new Intl.DateTimeFormat("en-BD", {
   day: "2-digit",
   month: "short",
@@ -27,6 +31,24 @@ export function toNumber(value: number | string | null | undefined): number {
 
 export function formatMoney(value: number | string | null | undefined): string {
   return moneyFormatter.format(toNumber(value));
+}
+
+/** Quantities are decimals too; drop trailing zeros for display. */
+export function formatQuantity(
+  value: number | string | null | undefined,
+): string {
+  return quantityFormatter.format(toNumber(value));
+}
+
+/**
+ * Parse a user-typed decimal ("1400", "1,400", "1400.50").
+ * Returns null for empty or non-numeric input so inputs can stay blank.
+ */
+export function parseAmount(value: string): number | null {
+  const normalized = value.trim().replaceAll(",", "");
+  if (!normalized) return null;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 export function formatDate(value: string | Date | null | undefined): string {
