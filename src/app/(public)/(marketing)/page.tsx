@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PaymentResultBanner } from "@/components/modules/invoices/payment-result-banner";
 import { ClosingCta } from "@/components/modules/public/closing-cta";
 import { Hero } from "@/components/modules/public/hero";
 import { HowItWorks } from "@/components/modules/public/how-it-works";
@@ -13,6 +15,9 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
+      <Suspense fallback={null}>
+        <PaymentResultBanner />
+      </Suspense>
       <Hero />
       <HowItWorks />
       <PopularServices />

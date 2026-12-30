@@ -3,6 +3,7 @@
 import { CircleAlert, FileQuestion, MapPin, Paperclip } from "lucide-react";
 import Link from "next/link";
 import { EstimateList } from "@/components/modules/estimates/estimate-list";
+import { InvoiceCard } from "@/components/modules/invoices/invoice-card";
 import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { ServiceReportForm } from "@/components/modules/work-orders/service-report-form";
 import { WorkOrderActions } from "@/components/modules/work-orders/work-order-actions";
@@ -12,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/hooks/auth";
 import { useWorkOrder } from "@/hooks/work-order";
 import { getApiErrorMessage, getApiStatusCode } from "@/lib/apiError";
-import { formatDateTime, formatMoney, formatQuantity } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 function WorkOrderSkeleton({ embedded }: { embedded: boolean }) {
@@ -343,45 +344,10 @@ export function WorkOrderDetail({
           {showInvoice ? (
             <DetailSection title="Invoice">
               {workOrder.invoice ? (
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                      #{workOrder.invoice.id.slice(0, 8)}
-                    </p>
-                    <span className="rounded-full border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-foreground">
-                      {workOrder.invoice.status === "PAID" ? "Paid" : "Unpaid"}
-                    </span>
-                  </div>
-                  <ul className="mt-2 divide-y divide-border text-sm">
-                    {workOrder.invoice.items.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex flex-wrap justify-between gap-2 py-2 text-muted-foreground"
-                      >
-                        <span>
-                          {item.name}
-                          <span className="text-xs">
-                            {" "}
-                            · qty {formatQuantity(item.quantity)}
-                          </span>
-                          {item.customerProvided ? " · customer provided" : ""}
-                        </span>
-                        <span className="font-mono tabular-nums text-foreground">
-                          {formatMoney(item.lineTotal)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-3 flex justify-between border-t border-border pt-3 text-sm font-semibold text-foreground">
-                    <span>Total</span>
-                    <span className="font-mono tabular-nums">
-                      {formatMoney(workOrder.invoice.totalAmount)}
-                    </span>
-                  </p>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Issued {formatDateTime(workOrder.invoice.issuedAt)}
-                  </p>
-                </div>
+                <InvoiceCard
+                  invoice={workOrder.invoice}
+                  viewerRole={user?.role}
+                />
               ) : (
                 <p className="text-sm text-muted-foreground">
                   The invoice is not available yet. It appears after the

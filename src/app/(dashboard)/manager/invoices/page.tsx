@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/dashboard/route-placeholder";
+import { ManagerInvoicesView } from "@/components/modules/invoices/manager-invoices-view";
 
 export const metadata: Metadata = { title: "Invoices" };
 
 export default function ManagerInvoicesPage() {
-  return (
-    <RoutePlaceholder
-      title="Invoices"
-      feature="F08"
-      description="Follow issued invoices through payment."
-    />
-  );
+  return <ManagerInvoicesView basePath="/manager/work-orders" />;
 }
