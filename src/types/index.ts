@@ -1,3 +1,13 @@
+export type {
+  AdminAnalyticsSummary,
+  AnalyticsSummary,
+  CustomerAnalyticsSummary,
+  ManagerAnalyticsSummary,
+  RevenueAnalytics,
+  TechnicianAnalyticsSummary,
+  TechnicianPerformance,
+  WorkOrderAnalytics,
+} from "./analytics.type";
 export type { ApiErrorBody, ApiMeta, ApiResponse } from "./api.type";
 export type {
   AppointmentActionResponse,

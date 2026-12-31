@@ -89,6 +89,11 @@ export const queryKeys = {
     detail: (id: string) => ["appointments", "detail", id] as const,
   },
   analytics: {
+    all: () => ["analytics"] as const,
     summary: () => ["analytics", "summary"] as const,
+    workOrders: () => ["analytics", "work-orders"] as const,
+    revenue: () => ["analytics", "revenue"] as const,
+    technicianPerformance: () =>
+      ["analytics", "technician-performance"] as const,
   },
 };
