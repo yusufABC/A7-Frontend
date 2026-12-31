@@ -22,6 +22,19 @@ export type {
   WorkOrderAssignmentResponse,
 } from "./assignment.type";
 export type {
+  AuditAction,
+  AuditLog,
+  AuditLogActor,
+  AuditLogListParams,
+  AuditLogListResult,
+  AuditLogSortField,
+  AuditLogSortOrder,
+} from "./audit-log.type";
+export {
+  AUDIT_ACTION_LABELS,
+  AUDIT_ACTIONS,
+} from "./audit-log.type";
+export type {
   AuthTokens,
   ForgotPasswordPayload,
   GoogleLoginPayload,

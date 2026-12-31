@@ -96,4 +96,10 @@ export const queryKeys = {
     technicianPerformance: () =>
       ["analytics", "technician-performance"] as const,
   },
+  auditLogs: {
+    all: () => ["audit-logs"] as const,
+    lists: () => ["audit-logs", "list"] as const,
+    list: (params: Record<string, unknown> = {}) =>
+      ["audit-logs", "list", params] as const,
+  },
 };
