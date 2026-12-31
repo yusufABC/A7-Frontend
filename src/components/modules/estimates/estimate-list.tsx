@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { CreateEstimateForm } from "@/components/modules/estimates/create-estimate-form";
 import { EstimateCard } from "@/components/modules/estimates/estimate-card";
 import { EstimateVersionHistory } from "@/components/modules/estimates/estimate-version-history";
@@ -44,9 +45,11 @@ export function EstimateList({
           hasPreviousVersions={ordered.length > 1}
         />
       ) : (
-        <p className="rounded-md border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">
-          No estimate has been sent for this work order.
-        </p>
+        <EmptyState
+          compact
+          title="No estimate sent"
+          description="An estimate appears here after the technician sends it for this work order."
+        />
       )}
 
       <EstimateVersionHistory estimates={ordered} />

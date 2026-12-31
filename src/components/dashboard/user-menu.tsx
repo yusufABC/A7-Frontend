@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Loader2, LogOut, UserRound } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -56,14 +57,15 @@ export function UserMenu({ user }: { user: MeUser }) {
       >
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary font-mono text-xs font-semibold text-secondary-foreground"
+          className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary font-mono text-xs font-semibold text-secondary-foreground"
         >
           {user.imageUrl ? (
-            // biome-ignore lint/performance/noImgElement: avatar hosts are not declared in next.config
-            <img
+            <Image
               src={user.imageUrl}
               alt=""
-              className="size-full object-cover"
+              fill
+              sizes="32px"
+              className="object-cover"
             />
           ) : (
             getInitials(user.name)

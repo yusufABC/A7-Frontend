@@ -2,8 +2,8 @@
 
 import { CalendarClock, CircleAlert, FileQuestion, MapPin } from "lucide-react";
 import Link from "next/link";
+import { ErrorState } from "@/components/common/error-state";
 import { AcceptRejectButtons } from "@/components/modules/assignments/accept-reject-buttons";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { WorkOrderStatusBadge } from "@/components/modules/work-orders/work-order-status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,7 +66,7 @@ export function AssignmentDetail({ id }: { id: string }) {
 
   if (query.isError) {
     return (
-      <ErrorPanel
+      <ErrorState
         title="Can't load this assignment."
         message={getApiErrorMessage(query.error)}
         onRetry={() => void query.refetch()}

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Loader2,
   MoreHorizontal,
   ShieldCheck,
   Snowflake,
@@ -9,16 +8,9 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useState } from "react";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { ChangeRoleDialog } from "@/components/modules/users/change-role-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -274,44 +266,19 @@ export function UserActions({
       />
 
       {confirmAction && confirmCopy ? (
-        <Dialog
+        <ConfirmDialog
           open
           onOpenChange={(next) => {
             if (!next && !pending) setConfirmAction(null);
           }}
-        >
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{confirmCopy.title}</DialogTitle>
-              <DialogDescription>{confirmCopy.description}</DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setConfirmAction(null)}
-                disabled={pending}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                variant={confirmAction === "delete" ? "destructive" : "default"}
-                onClick={confirmHandlers[confirmAction]}
-                disabled={pending}
-              >
-                {pending ? (
-                  <>
-                    <Loader2 aria-hidden="true" className="animate-spin" />
-                    {confirmCopy.pendingLabel}
-                  </>
-                ) : (
-                  confirmCopy.confirmLabel
-                )}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+          title={confirmCopy.title}
+          description={confirmCopy.description}
+          confirmLabel={confirmCopy.confirmLabel}
+          pendingLabel={confirmCopy.pendingLabel}
+          tone={confirmAction === "delete" ? "destructive" : "default"}
+          onConfirm={confirmHandlers[confirmAction]}
+          isPending={pending}
+        />
       ) : null}
     </>
   );

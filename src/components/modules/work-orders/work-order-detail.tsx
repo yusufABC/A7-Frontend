@@ -2,10 +2,10 @@
 
 import { CircleAlert, FileQuestion, MapPin, Paperclip } from "lucide-react";
 import Link from "next/link";
+import { ErrorState } from "@/components/common/error-state";
 import { EstimateList } from "@/components/modules/estimates/estimate-list";
 import { FeedbackCard } from "@/components/modules/feedback/feedback-card";
 import { InvoiceCard } from "@/components/modules/invoices/invoice-card";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { ServiceReportForm } from "@/components/modules/work-orders/service-report-form";
 import { WorkOrderActions } from "@/components/modules/work-orders/work-order-actions";
 import { WorkOrderStatusBadge } from "@/components/modules/work-orders/work-order-status-badge";
@@ -129,7 +129,7 @@ export function WorkOrderDetail({
 
   if (query.isError) {
     return (
-      <ErrorPanel
+      <ErrorState
         title="Can't load this work order."
         message={getApiErrorMessage(query.error)}
         onRetry={() => void query.refetch()}

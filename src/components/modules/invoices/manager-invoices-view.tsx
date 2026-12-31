@@ -1,14 +1,15 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ReceiptText, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import {
   INVOICE_STATUS_LABELS,
   InvoiceStatusBadge,
   PaymentStatusBadge,
 } from "@/components/modules/invoices/invoice-status-badge";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -159,7 +160,7 @@ export function ManagerInvoicesView({ basePath }: { basePath: string }) {
           <Skeleton className="h-64 w-full rounded-lg" />
         </output>
       ) : query.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load invoices."
           message={getApiErrorMessage(query.error)}
           onRetry={() => void query.refetch()}
@@ -369,29 +370,31 @@ export function ManagerInvoicesView({ basePath }: { basePath: string }) {
               </div>
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-border bg-surface p-8 text-center">
-              <p className="font-medium text-foreground">
-                {filtersActive
-                  ? "No invoices match these filters on this page."
-                  : "No invoices issued yet."}
-              </p>
-              <p className="mx-auto mt-1 max-w-[56ch] text-sm text-muted-foreground">
-                {filtersActive
+            <EmptyState
+              icon={ReceiptText}
+              title={
+                filtersActive
+                  ? "No invoices match these filters on this page"
+                  : "No invoices issued yet"
+              }
+              description={
+                filtersActive
                   ? "Try another status or search, or check a different page."
-                  : "Invoices appear after technicians submit work reports."}
-              </p>
-              {filtersActive ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-4 min-h-11"
-                  onClick={clearFilters}
-                >
-                  Clear filters
-                </Button>
-              ) : null}
-            </div>
+                  : "Invoices appear after technicians submit work reports."
+              }
+              action={
+                filtersActive ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={clearFilters}
+                  >
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
+            />
           )}
 
           <nav

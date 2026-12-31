@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import { EstimateStatusBadge } from "@/components/modules/estimates/estimate-status-badge";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEstimates } from "@/hooks/estimate.hook";
@@ -42,7 +43,7 @@ export function ManagerEstimatesView() {
 
   if (query.isError) {
     return (
-      <ErrorPanel
+      <ErrorState
         title="Can't load estimates."
         message={getApiErrorMessage(query.error)}
         onRetry={() => void query.refetch()}
@@ -153,18 +154,18 @@ export function ManagerEstimatesView() {
           </table>
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-8 text-center">
-          <p className="font-medium text-foreground">
-            {status === "ALL"
-              ? "No estimates on this work-order page."
-              : "No estimates match this status on this page."}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {status === "ALL"
+        <EmptyState
+          title={
+            status === "ALL"
+              ? "No estimates on this work-order page"
+              : "No estimates match this status on this page"
+          }
+          description={
+            status === "ALL"
               ? "Estimates appear here after technicians send them."
-              : "Try another status or check a different work-order page."}
-          </p>
-        </div>
+              : "Try another status or check a different work-order page."
+          }
+        />
       )}
 
       <nav

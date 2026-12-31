@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { AuditDetailSheet } from "@/components/modules/audit/audit-detail-sheet";
 import { AuditFilters } from "@/components/modules/audit/audit-filters";
 import { AuditTable } from "@/components/modules/audit/audit-table";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { useAuditLogs } from "@/hooks/audit-log.hook";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { getApiErrorMessage } from "@/lib/apiError";
@@ -65,13 +66,10 @@ export default function AdminAuditLogsPage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl font-semibold text-foreground">Audit logs</h1>
-        <p className="mt-2 max-w-[68ch] text-sm leading-6 text-muted-foreground">
-          Inspect who changed what across requests, work orders, payments, and
-          accounts.
-        </p>
-      </header>
+      <PageHeader
+        title="Audit logs"
+        description="Inspect who changed what across requests, work orders, payments, and accounts."
+      />
 
       <AuditFilters
         action={action}
@@ -97,7 +95,7 @@ export default function AdminAuditLogsPage() {
       />
 
       {logsQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load audit logs"
           message={getApiErrorMessage(logsQuery.error)}
           onRetry={() => void logsQuery.refetch()}

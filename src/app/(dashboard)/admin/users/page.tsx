@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { UserFilters } from "@/components/modules/users/user-filters";
 import { UserTable } from "@/components/modules/users/user-table";
 import { useMe } from "@/hooks/auth";
@@ -31,12 +32,10 @@ export default function AdminUsersPage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl font-semibold text-foreground">Users</h1>
-        <p className="mt-2 max-w-[68ch] text-sm text-muted-foreground">
-          Find accounts, change roles, and control who can sign in.
-        </p>
-      </header>
+      <PageHeader
+        title="Users"
+        description="Find accounts, change roles, and control who can sign in."
+      />
 
       <UserFilters
         searchValue={search}
@@ -63,7 +62,7 @@ export default function AdminUsersPage() {
       />
 
       {usersQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load users"
           message={getApiErrorMessage(usersQuery.error)}
           onRetry={() => void usersQuery.refetch()}

@@ -2,8 +2,8 @@
 
 import { ArrowLeft, CircleAlert } from "lucide-react";
 import Link from "next/link";
+import { ErrorState } from "@/components/common/error-state";
 import { InvoiceCard } from "@/components/modules/invoices/invoice-card";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useInvoice } from "@/hooks/invoice.hook";
@@ -130,7 +130,7 @@ export function CustomerInvoiceDetail({
   if (query.isError) {
     return (
       <InvoiceDetailShell>
-        <ErrorPanel
+        <ErrorState
           title="Can't load this invoice."
           message={errorMessage}
           onRetry={() => void query.refetch()}

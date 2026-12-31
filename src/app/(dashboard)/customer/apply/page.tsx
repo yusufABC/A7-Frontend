@@ -1,9 +1,10 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { ApplicationForm } from "@/components/modules/applications/application-form";
 import { ApplicationStatusCard } from "@/components/modules/applications/application-status-card";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe } from "@/hooks/auth/use-me";
 import { useMyTechnicianApplications } from "@/hooks/technician-application.hook";
@@ -24,15 +25,10 @@ export default function CustomerApplyPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl font-semibold text-foreground">
-          Apply as technician
-        </h1>
-        <p className="mt-2 max-w-[68ch] text-sm text-muted-foreground">
-          Submit your professional details and documents for administrator
-          review.
-        </p>
-      </header>
+      <PageHeader
+        title="Apply as technician"
+        description="Submit your professional details and documents for administrator review."
+      />
 
       {approved && meQuery.data?.role === "CUSTOMER" ? (
         <div className="flex items-start gap-2 rounded-md border border-signal-warning/30 bg-signal-warning-surface px-3 py-3 text-sm text-signal-warning">
@@ -52,7 +48,7 @@ export default function CustomerApplyPage() {
       ) : null}
 
       {applicationsQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your applications"
           message={getApiErrorMessage(applicationsQuery.error)}
           onRetry={() => void applicationsQuery.refetch()}

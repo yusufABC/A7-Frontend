@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { EmptyState } from "@/components/common/empty-state";
 import {
   RequestStatusBadge,
   WORK_ORDER_STATUS_LABELS,
@@ -111,19 +112,13 @@ export function RequestTable({
 
   if (rows.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 px-4 py-14 text-center">
-        <span
-          aria-hidden="true"
-          className="flex size-11 items-center justify-center rounded-full border border-border bg-surface-muted"
-        >
-          <ClipboardList className="size-5 text-muted-foreground" />
-        </span>
-        <p className="text-sm font-semibold text-foreground">{emptyTitle}</p>
-        <p className="max-w-[46ch] text-sm text-muted-foreground">
-          {emptyHint}
-        </p>
-        {emptyAction ? <div className="mt-1">{emptyAction}</div> : null}
-      </div>
+      <EmptyState
+        icon={ClipboardList}
+        title={emptyTitle}
+        description={emptyHint}
+        action={emptyAction}
+        className="rounded-none border-0 py-12"
+      />
     );
   }
 

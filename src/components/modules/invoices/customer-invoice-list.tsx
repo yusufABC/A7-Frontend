@@ -1,14 +1,16 @@
 "use client";
 
+import { ReceiptText } from "lucide-react";
 import Link from "next/link";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { InvoiceStatusBadge } from "@/components/modules/invoices/invoice-status-badge";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCustomerInvoices } from "@/hooks/invoice.hook";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { formatDate, formatMoney } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 export function CustomerInvoiceList() {
   const query = useCustomerInvoices();
@@ -16,12 +18,10 @@ export function CustomerInvoiceList() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl font-semibold text-foreground">Invoices</h1>
-        <p className="mt-2 max-w-[64ch] text-sm text-muted-foreground">
-          Review issued invoices and pay them with bKash.
-        </p>
-      </header>
+      <PageHeader
+        title="Invoices"
+        description="Review issued invoices and pay them with bKash."
+      />
 
       {query.isPending ? (
         <output aria-busy="true" className="block space-y-3">
@@ -30,29 +30,26 @@ export function CustomerInvoiceList() {
           <Skeleton className="h-64 w-full rounded-lg" />
         </output>
       ) : query.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your invoices."
           message={getApiErrorMessage(query.error)}
           onRetry={() => void query.refetch()}
           isRetrying={query.isFetching}
         />
       ) : invoices.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-8 text-center">
-          <p className="font-medium text-foreground">No invoices yet.</p>
-          <p className="mx-auto mt-1 max-w-[56ch] text-sm text-muted-foreground">
-            Invoices appear here after a technician submits the work report for
-            your request.
-          </p>
-          <Link
-            href="/customer/requests"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "mt-4 min-h-11",
-            )}
-          >
-            View my requests
-          </Link>
-        </div>
+        <EmptyState
+          icon={ReceiptText}
+          title="No invoices yet"
+          description="Invoices appear here after a technician submits the work report for your request."
+          action={
+            <Link
+              href="/customer/requests"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              View my requests
+            </Link>
+          }
+        />
       ) : (
         <div className="rounded-lg border border-border bg-surface">
           <div className="overflow-x-auto">

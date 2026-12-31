@@ -2,7 +2,8 @@
 
 import { Search } from "lucide-react";
 import { useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { AdminTechnicianSheet } from "@/components/modules/technicians/admin-technician-sheet";
 import { TechnicianTable } from "@/components/modules/technicians/technician-table";
 import { Input } from "@/components/ui/input";
@@ -32,36 +33,34 @@ export default function AdminTechniciansPage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">Technicians</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Review profiles, skills, ratings, and account status.
-          </p>
-        </div>
-        <div className="relative w-full sm:w-72">
-          <label htmlFor="technician-search" className="sr-only">
-            Search technicians
-          </label>
-          <Search
-            aria-hidden="true"
-            className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            id="technician-search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            placeholder="Search name, email, or title"
-            className="pl-9"
-          />
-        </div>
-      </header>
+      <PageHeader
+        title="Technicians"
+        description="Review profiles, skills, ratings, and account status."
+        actions={
+          <div className="relative w-full sm:w-72">
+            <label htmlFor="technician-search" className="sr-only">
+              Search technicians
+            </label>
+            <Search
+              aria-hidden="true"
+              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="technician-search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Search name, email, or title"
+              className="pl-9"
+            />
+          </div>
+        }
+      />
 
       {techniciansQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load technicians"
           message={getApiErrorMessage(techniciansQuery.error)}
           onRetry={() => void techniciansQuery.refetch()}

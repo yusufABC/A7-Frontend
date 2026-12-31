@@ -2,6 +2,7 @@
 
 import { AlertCircle, Loader2, Star } from "lucide-react";
 import { useState } from "react";
+import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -222,15 +223,12 @@ export function AssignTechnicianDialog({
             </div>
           </div>
         ) : (
-          <div className="rounded-md border border-dashed border-border-strong bg-surface-muted p-4">
-            <p className="font-medium text-foreground">
-              No matching technicians found
-            </p>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              Check the service skill and technician profiles, or try again
-              later.
-            </p>
-          </div>
+          <EmptyState
+            compact
+            className="bg-surface-muted"
+            title="No matching technicians found"
+            description="Check the service skill and technician profiles, or try again later."
+          />
         )}
 
         {fieldError || requestError ? (

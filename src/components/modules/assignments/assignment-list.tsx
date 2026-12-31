@@ -2,8 +2,10 @@
 
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { AssignmentCard } from "@/components/modules/assignments/assignment-card";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTechnicianAssignments } from "@/hooks/assignment";
@@ -59,7 +61,7 @@ export function AssignmentList() {
 
   if (query.isError && !query.data) {
     return (
-      <ErrorPanel
+      <ErrorState
         title="Can't load your assignments."
         message={getApiErrorMessage(query.error)}
         onRetry={() => void query.refetch()}
@@ -74,13 +76,10 @@ export function AssignmentList() {
 
   return (
     <div className="space-y-5">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-2xl font-semibold text-foreground">Assignments</h1>
-        <p className="mt-1 max-w-[68ch] text-sm leading-6 text-muted-foreground">
-          Review scheduled visits, respond to pending work, and open the linked
-          work order.
-        </p>
-      </header>
+      <PageHeader
+        title="Assignments"
+        description="Review scheduled visits, respond to pending work, and open the linked work order."
+      />
 
       {query.isError ? (
         <output className="block rounded-md border border-signal-warning bg-surface p-3 text-sm text-foreground">
@@ -116,18 +115,11 @@ export function AssignmentList() {
           ))}
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-border-strong bg-surface p-8 text-center">
-          <CalendarDays
-            aria-hidden="true"
-            className="mx-auto size-6 text-muted-foreground"
-          />
-          <h2 className="mt-3 text-md font-semibold text-foreground">
-            No assignments yet
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            New work appears here when a manager assigns a visit to you.
-          </p>
-        </div>
+        <EmptyState
+          icon={CalendarDays}
+          title="No assignments yet"
+          description="New work appears here when a manager assigns a visit to you."
+        />
       )}
 
       {meta && meta.totalPages > 1 ? (

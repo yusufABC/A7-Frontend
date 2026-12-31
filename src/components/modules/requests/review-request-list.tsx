@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import {
   RequestFilters,
   type RequestSortValue,
@@ -45,13 +46,10 @@ export function ReviewRequestList({
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl text-foreground">Request review</h1>
-        <p className="mt-2 max-w-[62ch] text-sm text-muted-foreground">
-          Review customer scope, approve work into a work order, or decline with
-          a reason.
-        </p>
-      </header>
+      <PageHeader
+        title="Request review"
+        description="Review customer scope, approve work into a work order, or decline with a reason."
+      />
 
       <RequestFilters
         searchValue={search}
@@ -69,7 +67,7 @@ export function ReviewRequestList({
       />
 
       {query.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load the review queue."
           message={getApiErrorMessage(query.error)}
           onRetry={() => void query.refetch()}

@@ -2,7 +2,8 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { DeleteServiceDialog } from "@/components/modules/services/delete-service-dialog";
 import {
   DEFAULT_SERVICE_SORT,
@@ -99,25 +100,23 @@ export default function AdminServicesPage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">Services</h1>
-          <p className="mt-2 max-w-[68ch] text-sm leading-6 text-muted-foreground">
-            Maintain the public catalog, pricing, and service availability.
-          </p>
-        </div>
-        <Button
-          type="button"
-          onClick={() => {
-            setEditingService(null);
-            setFormOpen(true);
-          }}
-          className="self-start sm:self-auto"
-        >
-          <Plus aria-hidden="true" />
-          Add service
-        </Button>
-      </header>
+      <PageHeader
+        title="Services"
+        description="Maintain the public catalog, pricing, and service availability."
+        actions={
+          <Button
+            type="button"
+            onClick={() => {
+              setEditingService(null);
+              setFormOpen(true);
+            }}
+            className="self-start sm:self-auto"
+          >
+            <Plus aria-hidden="true" />
+            Add service
+          </Button>
+        }
+      />
 
       <ServiceFilters
         searchValue={search}
@@ -138,7 +137,7 @@ export default function AdminServicesPage() {
       />
 
       {servicesQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load services"
           message={getApiErrorMessage(servicesQuery.error)}
           onRetry={() => void servicesQuery.refetch()}

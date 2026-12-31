@@ -3,8 +3,8 @@
 import { CircleAlert, FileQuestion, Paperclip } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ErrorState } from "@/components/common/error-state";
 import { Breadcrumb } from "@/components/modules/public/breadcrumb";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { CancelRequestDialog } from "@/components/modules/requests/cancel-request-dialog";
 import { RequestStatusBadge } from "@/components/modules/requests/request-status-badge";
 import { RequestTimeline } from "@/components/modules/requests/request-timeline";
@@ -93,7 +93,7 @@ export function RequestDetail({ basePath }: { basePath: string }) {
 
   if (query.isError) {
     return (
-      <ErrorPanel
+      <ErrorState
         title="Can't load this request."
         message={getApiErrorMessage(query.error)}
         onRetry={() => void query.refetch()}

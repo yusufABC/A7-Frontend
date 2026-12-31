@@ -1,9 +1,10 @@
 "use client";
 
 import { cn } from "cn";
-import { Search, X } from "lucide-react";
+import { PackageOpen, Search, SearchX, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import {
   ServiceCard,
   ServiceCardSkeleton,
@@ -162,7 +163,7 @@ export function ServicesCatalog() {
       ) : null}
 
       {isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load the service catalog."
           message={getApiErrorMessage(error)}
           onRetry={() => void refetch()}
@@ -171,39 +172,34 @@ export function ServicesCatalog() {
       ) : null}
 
       {!isPending && !isError && services.length === 0 ? (
-        <div className="rounded-lg border border-border bg-surface px-5 py-8">
-          <p className="text-sm font-medium text-foreground">
-            No services are published yet.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            The catalog is being set up. Check back soon.
-          </p>
-        </div>
+        <EmptyState
+          icon={PackageOpen}
+          title="No services are published yet"
+          description="The catalog is being set up. Check back soon."
+        />
       ) : null}
 
       {!isPending &&
       !isError &&
       services.length > 0 &&
       filtered.length === 0 ? (
-        <div className="rounded-lg border border-border bg-surface px-5 py-8">
-          <p className="text-sm font-medium text-foreground">
-            No services match that search.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Try a shorter term or a different skill.
-          </p>
-          {hasFilters ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-4"
-              onClick={clearFilters}
-            >
-              Clear filters
-            </Button>
-          ) : null}
-        </div>
+        <EmptyState
+          icon={SearchX}
+          title="No services match that search"
+          description="Try a shorter term or a different skill."
+          action={
+            hasFilters ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={clearFilters}
+              >
+                Clear filters
+              </Button>
+            ) : undefined
+          }
+        />
       ) : null}
 
       {!isPending && !isError && filtered.length > 0 ? (

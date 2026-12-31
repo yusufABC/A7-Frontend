@@ -2,10 +2,11 @@
 
 import { KeyRound } from "lucide-react";
 import Link from "next/link";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { AddressForm } from "@/components/modules/profile/address-form";
 import { AvatarUploader } from "@/components/modules/profile/avatar-uploader";
 import { ProfileForm } from "@/components/modules/profile/profile-form";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { UserAvatar } from "@/components/modules/public/user-avatar";
 import {
   RoleBadge,
@@ -23,12 +24,10 @@ export default function ProfilePage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl font-semibold text-foreground">Profile</h1>
-        <p className="mt-2 max-w-[68ch] text-sm text-muted-foreground">
-          Manage your contact details, service address, and profile photo.
-        </p>
-      </header>
+      <PageHeader
+        title="Profile"
+        description="Manage your contact details, service address, and profile photo."
+      />
 
       {profileQuery.isPending ? (
         <div
@@ -47,7 +46,7 @@ export default function ProfilePage() {
       ) : null}
 
       {profileQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your profile"
           message={getApiErrorMessage(profileQuery.error)}
           onRetry={() => void profileQuery.refetch()}

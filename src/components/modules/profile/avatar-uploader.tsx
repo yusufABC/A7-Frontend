@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, Loader2, X } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "@/components/modules/public/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -82,13 +83,15 @@ export function AvatarUploader({ user }: { user: User }) {
         {previewSource ? (
           <span
             aria-hidden="true"
-            className="size-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary"
+            className="relative size-16 shrink-0 overflow-hidden rounded-full border border-border bg-secondary"
           >
-            {/* biome-ignore lint/performance/noImgElement: avatar hosts are not declared in next.config */}
-            <img
+            <Image
               src={previewSource}
               alt=""
-              className="size-full object-cover"
+              fill
+              sizes="64px"
+              unoptimized={previewUrl !== null}
+              className="object-cover"
             />
           </span>
         ) : (

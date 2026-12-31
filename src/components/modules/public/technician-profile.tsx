@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { CircleAlert } from "lucide-react";
+import { UserRoundX } from "lucide-react";
 import Link from "next/link";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import { Breadcrumb } from "@/components/modules/public/breadcrumb";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { RatingStars } from "@/components/modules/public/rating-stars";
 import { ReviewList } from "@/components/modules/public/review-list";
 import { UserAvatar } from "@/components/modules/public/user-avatar";
@@ -103,30 +104,25 @@ export function TechnicianProfile({ technicianId }: { technicianId: string }) {
       ) : null}
 
       {notFound ? (
-        <div className="mt-6 rounded-lg border border-border bg-surface p-6">
-          <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <CircleAlert
-              aria-hidden="true"
-              className="size-4 text-signal-danger"
-            />
-            This profile isn&apos;t available.
-          </p>
-          <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">
-            The technician may no longer be active. Browse the catalog to find
-            another match.
-          </p>
-          <Link
-            href="/services"
-            className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
-          >
-            Back to services
-          </Link>
-        </div>
+        <EmptyState
+          className="mt-6"
+          icon={UserRoundX}
+          title="This profile isn't available"
+          description="The technician may no longer be active. Browse the catalog to find another match."
+          action={
+            <Link
+              href="/services"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Back to services
+            </Link>
+          }
+        />
       ) : null}
 
       {isError && !notFound ? (
         <div className="mt-6">
-          <ErrorPanel
+          <ErrorState
             title="Can't load this profile."
             message={getApiErrorMessage(error)}
             onRetry={() => void refetch()}

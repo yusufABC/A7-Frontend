@@ -1,7 +1,9 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, CircleAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageSquareText } from "lucide-react";
 import { useState } from "react";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import { RatingStars } from "@/components/modules/public/rating-stars";
 import { UserAvatar } from "@/components/modules/public/user-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -65,34 +67,23 @@ export function ReviewList({
       ) : null}
 
       {isError ? (
-        <div className="px-5 py-5">
-          <p className="flex items-center gap-2 text-sm font-semibold text-signal-danger">
-            <CircleAlert aria-hidden="true" className="size-4" />
-            Can&apos;t load reviews.
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {getApiErrorMessage(error)}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-4"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-          >
-            Retry
-          </Button>
-        </div>
+        <ErrorState
+          className="rounded-none border-0"
+          title="Can't load reviews."
+          message={getApiErrorMessage(error)}
+          onRetry={() => void refetch()}
+          isRetrying={isFetching}
+        />
       ) : null}
 
       {!isPending && !isError && reviews.length === 0 ? (
-        <div className="px-5 py-6">
-          <p className="text-sm font-medium text-foreground">No reviews yet.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Reviews appear here after a completed job.
-          </p>
-        </div>
+        <EmptyState
+          compact
+          icon={MessageSquareText}
+          className="rounded-none border-0"
+          title="No reviews yet"
+          description="Reviews appear here after a completed job."
+        />
       ) : null}
 
       {!isPending && !isError && reviews.length > 0 ? (

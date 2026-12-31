@@ -1,16 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 import { useMarkAllRead } from "@/hooks/notification.hook";
 import { getApiErrorMessage } from "@/lib/apiError";
@@ -52,52 +42,26 @@ export function MarkAllReadDialog({
   };
 
   return (
-    <Dialog
+    <ConfirmDialog
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen && markAll.isPending) return;
         if (nextOpen) markAll.reset();
         onOpenChange(nextOpen);
       }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Mark all notifications as read?</DialogTitle>
-          <DialogDescription>
-            {unreadCount > 0
-              ? `This marks all ${unreadCount} unread notifications as read, including ones hidden by your current filters.`
-              : "This marks every unread notification as read, including ones hidden by your current filters."}{" "}
-            This action cannot be undone.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                disabled={markAll.isPending}
-              />
-            }
-          >
-            Keep unread
-          </DialogClose>
-          <Button
-            type="button"
-            onClick={handleConfirm}
-            disabled={markAll.isPending}
-          >
-            {markAll.isPending ? (
-              <>
-                <Loader2 aria-hidden="true" className="animate-spin" />
-                Marking as read
-              </>
-            ) : (
-              "Mark all as read"
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      title="Mark all notifications as read?"
+      description={
+        <>
+          {unreadCount > 0
+            ? `This marks all ${unreadCount} unread notifications as read, including ones hidden by your current filters.`
+            : "This marks every unread notification as read, including ones hidden by your current filters."}{" "}
+          This action cannot be undone.
+        </>
+      }
+      confirmLabel="Mark all as read"
+      cancelLabel="Keep unread"
+      pendingLabel="Marking as read"
+      onConfirm={handleConfirm}
+      isPending={markAll.isPending}
+    />
   );
 }

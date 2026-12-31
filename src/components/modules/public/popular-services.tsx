@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Wrench } from "lucide-react";
 import Link from "next/link";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useServices } from "@/hooks/service/use-services";
 import { getApiErrorMessage } from "@/lib/apiError";
@@ -59,7 +60,7 @@ export function PopularServices() {
         ) : null}
 
         {isError ? (
-          <ErrorPanel
+          <ErrorState
             title="Can't load the service catalog."
             message={getApiErrorMessage(error)}
             onRetry={() => void refetch()}
@@ -68,14 +69,11 @@ export function PopularServices() {
         ) : null}
 
         {!isPending && !isError && services.length === 0 ? (
-          <div className="rounded-lg border border-border bg-surface px-5 py-8">
-            <p className="text-sm font-medium text-foreground">
-              No services are published yet.
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              The catalog is being set up. Check back soon.
-            </p>
-          </div>
+          <EmptyState
+            icon={Wrench}
+            title="No services are published yet"
+            description="The catalog is being set up. Check back soon."
+          />
         ) : null}
 
         {!isPending && !isError && services.length > 0 ? (

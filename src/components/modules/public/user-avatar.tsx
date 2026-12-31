@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import Image from "next/image";
 
 const SIZE_CLASSES = {
   sm: "size-8 text-xs",
@@ -31,14 +32,19 @@ export function UserAvatar({
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-mono font-semibold text-secondary-foreground",
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-mono font-semibold text-secondary-foreground",
         SIZE_CLASSES[size],
         className,
       )}
     >
       {imageUrl ? (
-        // biome-ignore lint/performance/noImgElement: avatar hosts are not declared in next.config
-        <img src={imageUrl} alt="" className="size-full object-cover" />
+        <Image
+          src={imageUrl}
+          alt=""
+          fill
+          sizes="64px"
+          className="object-cover"
+        />
       ) : (
         getInitials(name)
       )}

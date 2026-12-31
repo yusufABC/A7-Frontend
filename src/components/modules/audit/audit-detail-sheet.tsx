@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/common/empty-state";
 import { AuditActionBadge } from "@/components/modules/audit/audit-action-badge";
 import {
   auditActionLabel,
@@ -116,9 +117,7 @@ export function AuditDetailSheet({
                   {metadataText}
                 </pre>
               ) : (
-                <p className="mt-2 rounded-md border border-dashed border-border-strong px-4 py-6 text-center text-sm text-muted-foreground">
-                  No extra details
-                </p>
+                <EmptyState compact className="mt-2" title="No extra details" />
               )}
             </div>
           </div>

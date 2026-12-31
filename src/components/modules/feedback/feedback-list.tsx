@@ -7,7 +7,9 @@ import {
   MessageSquareText,
 } from "lucide-react";
 import { useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { RatingStars } from "@/components/modules/public/rating-stars";
 import { UserAvatar } from "@/components/modules/public/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -33,12 +35,10 @@ export function FeedbackList() {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl font-semibold text-foreground">Reviews</h1>
-        <p className="mt-2 max-w-[68ch] text-sm text-muted-foreground">
-          Feedback customers left after paying for their jobs.
-        </p>
-      </header>
+      <PageHeader
+        title="Reviews"
+        description="Feedback customers left after paying for their jobs."
+      />
 
       {profile.isError ? (
         <p
@@ -108,24 +108,18 @@ export function FeedbackList() {
           ))}
         </output>
       ) : query.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your reviews."
           message={getApiErrorMessage(query.error)}
           onRetry={() => void query.refetch()}
           isRetrying={query.isFetching}
         />
       ) : reviews.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-8 text-center">
-          <MessageSquareText
-            aria-hidden="true"
-            className="mx-auto size-6 text-muted-foreground"
-          />
-          <p className="mt-3 font-medium text-foreground">No reviews yet.</p>
-          <p className="mx-auto mt-1 max-w-[56ch] text-sm text-muted-foreground">
-            Reviews appear here after a customer pays for a completed job and
-            rates your work.
-          </p>
-        </div>
+        <EmptyState
+          icon={MessageSquareText}
+          title="No reviews yet"
+          description="Reviews appear here after a customer pays for a completed job and rates your work."
+        />
       ) : (
         <>
           {query.isFetching ? (

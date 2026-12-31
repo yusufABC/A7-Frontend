@@ -2,9 +2,10 @@
 
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { ApplicationReviewSheet } from "@/components/modules/applications/application-review-sheet";
 import { ApplicationTable } from "@/components/modules/applications/application-table";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { Input } from "@/components/ui/input";
 import { useTechnicianApplications } from "@/hooks/technician-application.hook";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -47,35 +48,31 @@ export default function AdminApplicationsPage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">
-            Technician applications
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Review documents and decide which applicants join the field team.
-          </p>
-        </div>
-        <div className="relative block w-full sm:w-72">
-          <label htmlFor="application-search" className="sr-only">
-            Search applications
-          </label>
-          <Search
-            aria-hidden="true"
-            className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            id="application-search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            placeholder="Search name or title"
-            className="pl-9"
-          />
-        </div>
-      </header>
+      <PageHeader
+        title="Technician applications"
+        description="Review documents and decide which applicants join the field team."
+        actions={
+          <div className="relative block w-full sm:w-72">
+            <label htmlFor="application-search" className="sr-only">
+              Search applications
+            </label>
+            <Search
+              aria-hidden="true"
+              className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              id="application-search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Search name or title"
+              className="pl-9"
+            />
+          </div>
+        }
+      />
 
       <div
         role="tablist"
@@ -104,7 +101,7 @@ export default function AdminApplicationsPage() {
       </div>
 
       {applicationsQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load applications"
           message={getApiErrorMessage(applicationsQuery.error)}
           onRetry={() => void applicationsQuery.refetch()}

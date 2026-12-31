@@ -3,8 +3,8 @@
 import { FileQuestion, ScrollText } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ErrorState } from "@/components/common/error-state";
 import { Breadcrumb } from "@/components/modules/public/breadcrumb";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { UserAvatar } from "@/components/modules/public/user-avatar";
 import { UserActions } from "@/components/modules/users/user-actions";
 import {
@@ -75,7 +75,7 @@ export function UserDetail({ id }: { id: string }) {
 
   if (query.isError) {
     return (
-      <ErrorPanel
+      <ErrorState
         title="Can't load this user"
         message={getApiErrorMessage(query.error)}
         onRetry={() => void query.refetch()}

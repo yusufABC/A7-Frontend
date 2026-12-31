@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/common/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney, toNumber } from "@/lib/format";
 import type { RevenueAnalytics } from "@/types";
@@ -86,12 +87,12 @@ export function MonthlyRevenueChart({
           ))}
         </output>
       ) : months.length === 0 ? (
-        <div className="mt-4 rounded-md border border-dashed border-border-strong px-4 py-8 text-center">
-          <p className="text-sm font-medium text-foreground">No data yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Revenue appears here after the first invoice is paid.
-          </p>
-        </div>
+        <EmptyState
+          compact
+          className="mt-4"
+          title="No data yet"
+          description="Revenue appears here after the first invoice is paid."
+        />
       ) : (
         <ul className="mt-5 space-y-3.5">
           {months.map((item) => {

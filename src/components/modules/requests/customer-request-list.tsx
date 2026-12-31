@@ -4,7 +4,8 @@ import { cn } from "cn";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import {
   RequestFilters,
   type RequestSortValue,
@@ -53,21 +54,19 @@ export function CustomerRequestList() {
 
   return (
     <section className="flex flex-col gap-5">
-      <header className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl text-foreground">My requests</h1>
-          <p className="mt-2 max-w-[62ch] text-sm text-muted-foreground">
-            Create a service request and follow it through review and work.
-          </p>
-        </div>
-        <Link
-          href="/customer/requests/new"
-          className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
-        >
-          <Plus aria-hidden="true" />
-          Create request
-        </Link>
-      </header>
+      <PageHeader
+        title="My requests"
+        description="Create a service request and follow it through review and work."
+        actions={
+          <Link
+            href="/customer/requests/new"
+            className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
+          >
+            <Plus aria-hidden="true" />
+            Create request
+          </Link>
+        }
+      />
 
       <RequestFilters
         searchValue={search}
@@ -79,7 +78,7 @@ export function CustomerRequestList() {
       />
 
       {query.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your requests."
           message={getApiErrorMessage(query.error)}
           onRetry={() => void query.refetch()}

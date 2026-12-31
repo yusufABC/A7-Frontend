@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "cn";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleCheck, Wrench } from "lucide-react";
 import Link from "next/link";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import { Breadcrumb } from "@/components/modules/public/breadcrumb";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,30 +70,25 @@ export function ServiceDetail({ serviceId }: { serviceId: string }) {
       ) : null}
 
       {notFound ? (
-        <div className="mt-6 rounded-lg border border-border bg-surface p-6">
-          <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <CircleAlert
-              aria-hidden="true"
-              className="size-4 text-signal-danger"
-            />
-            This service isn&apos;t available.
-          </p>
-          <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">
-            It may have been removed or set to inactive. The rest of the catalog
-            is still open.
-          </p>
-          <Link
-            href="/services"
-            className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
-          >
-            Back to services
-          </Link>
-        </div>
+        <EmptyState
+          className="mt-6"
+          icon={Wrench}
+          title="This service isn't available"
+          description="It may have been removed or set to inactive. The rest of the catalog is still open."
+          action={
+            <Link
+              href="/services"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Back to services
+            </Link>
+          }
+        />
       ) : null}
 
       {isError && !notFound ? (
         <div className="mt-6">
-          <ErrorPanel
+          <ErrorState
             title="Can't load this service."
             message={getApiErrorMessage(error)}
             onRetry={() => void refetch()}

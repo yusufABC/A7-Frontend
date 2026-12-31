@@ -1,6 +1,7 @@
 "use client";
 
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { ErrorState } from "@/components/common/error-state";
+import { PageHeader } from "@/components/common/page-header";
 import { TechnicianProfileForm } from "@/components/modules/technicians/technician-profile-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMyTechnicianProfile } from "@/hooks/technician/use-my-technician-profile";
@@ -13,14 +14,10 @@ export default function TechnicianProfilePage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <header className="border-b border-border pb-5">
-        <h1 className="text-xl font-semibold text-foreground">
-          Professional profile
-        </h1>
-        <p className="mt-2 max-w-[68ch] text-sm text-muted-foreground">
-          Keep your title, experience, skills, areas, and availability current.
-        </p>
-      </header>
+      <PageHeader
+        title="Professional profile"
+        description="Keep your title, experience, skills, areas, and availability current."
+      />
 
       {profileQuery.isPending ? (
         <div className="grid gap-4 lg:grid-cols-2" aria-hidden="true">
@@ -43,7 +40,7 @@ export default function TechnicianProfilePage() {
       ) : null}
 
       {profileQuery.isError && !notFound ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your profile"
           message={getApiErrorMessage(profileQuery.error)}
           onRetry={() => void profileQuery.refetch()}

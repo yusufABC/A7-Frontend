@@ -2,10 +2,10 @@
 
 import { CheckCheck, ChevronLeft, ChevronRight } from "lucide-react";
 import { type KeyboardEvent, useEffect, useState } from "react";
+import { ErrorState } from "@/components/common/error-state";
 import { MarkAllReadDialog } from "@/components/modules/notifications/mark-all-read-dialog";
 import { NotificationItem } from "@/components/modules/notifications/notification-item";
 import { getNotificationHref } from "@/components/modules/notifications/notification-links";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -342,7 +342,7 @@ export function NotificationList() {
         aria-busy={query.isFetching}
       >
         {query.isError && !query.data ? (
-          <ErrorPanel
+          <ErrorState
             title="Can't load notifications."
             message={getApiErrorMessage(query.error)}
             onRetry={() => void query.refetch()}

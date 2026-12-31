@@ -20,7 +20,8 @@ import {
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -131,7 +132,7 @@ export function CustomerDashboard() {
       />
 
       {summaryQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your overview"
           message={getApiErrorMessage(summaryQuery.error)}
           onRetry={() => void summaryQuery.refetch()}
@@ -165,15 +166,12 @@ export function CustomerDashboard() {
           </StatCardGrid>
 
           {isEmpty ? (
-            <div className="rounded-lg border border-dashed border-border-strong bg-surface px-5 py-6">
-              <p className="text-sm font-medium text-foreground">
-                No requests yet
-              </p>
-              <p className="mt-1 max-w-[60ch] text-sm leading-6 text-muted-foreground">
-                Explore services to create your first request. Your active jobs
-                and unpaid invoices will show up here.
-              </p>
-            </div>
+            <EmptyState
+              compact
+              icon={ClipboardList}
+              title="No requests yet"
+              description="Explore services to create your first request. Your active jobs and unpaid invoices will show up here."
+            />
           ) : null}
         </>
       )}
@@ -222,7 +220,7 @@ function TechnicianAssignmentBreakdown() {
 
       {statsQuery.isError ? (
         <div className="mt-4">
-          <ErrorPanel
+          <ErrorState
             title="Can't load assignment stats"
             message={getApiErrorMessage(statsQuery.error)}
             onRetry={() => void statsQuery.refetch()}
@@ -289,7 +287,7 @@ export function TechnicianDashboard() {
       />
 
       {summaryQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load your summary"
           message={getApiErrorMessage(summaryQuery.error)}
           onRetry={() => void summaryQuery.refetch()}
@@ -394,14 +392,12 @@ function NeedsAttentionCard({
           ))}
         </output>
       ) : actionable.length === 0 ? (
-        <div className="mt-4 rounded-md border border-dashed border-border-strong px-4 py-8 text-center">
-          <p className="text-sm font-medium text-foreground">
-            Nothing needs attention right now
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            New requests and unassigned work orders will appear here.
-          </p>
-        </div>
+        <EmptyState
+          compact
+          className="mt-4"
+          title="Nothing needs attention right now"
+          description="New requests and unassigned work orders will appear here."
+        />
       ) : (
         <ul className="mt-3 space-y-1">
           {actionable.map((item) => (
@@ -513,7 +509,7 @@ export function ManagerDashboard() {
 
       {isManager ? (
         summaryQuery.isError ? (
-          <ErrorPanel
+          <ErrorState
             title="Can't load dispatch summary"
             message={getApiErrorMessage(summaryQuery.error)}
             onRetry={() => void summaryQuery.refetch()}
@@ -554,7 +550,7 @@ export function ManagerDashboard() {
       ) : null}
 
       {workOrdersQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load work-order analytics"
           message={getApiErrorMessage(workOrdersQuery.error)}
           onRetry={() => void workOrdersQuery.refetch()}
@@ -604,7 +600,7 @@ export function AdminDashboard() {
       />
 
       {summaryQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load system summary"
           message={getApiErrorMessage(summaryQuery.error)}
           onRetry={() => void summaryQuery.refetch()}
@@ -645,7 +641,7 @@ export function AdminDashboard() {
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
         {revenueQuery.isError ? (
-          <ErrorPanel
+          <ErrorState
             title="Can't load revenue analytics"
             message={getApiErrorMessage(revenueQuery.error)}
             onRetry={() => void revenueQuery.refetch()}
@@ -659,7 +655,7 @@ export function AdminDashboard() {
         )}
 
         {workOrdersQuery.isError ? (
-          <ErrorPanel
+          <ErrorState
             title="Can't load work-order analytics"
             message={getApiErrorMessage(workOrdersQuery.error)}
             onRetry={() => void workOrdersQuery.refetch()}
@@ -674,7 +670,7 @@ export function AdminDashboard() {
       </div>
 
       {performanceQuery.isError ? (
-        <ErrorPanel
+        <ErrorState
           title="Can't load technician performance"
           message={getApiErrorMessage(performanceQuery.error)}
           onRetry={() => void performanceQuery.refetch()}

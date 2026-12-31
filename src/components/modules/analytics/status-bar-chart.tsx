@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { EmptyState } from "@/components/common/empty-state";
 import { WORK_ORDER_STATUS_LABELS } from "@/components/modules/work-orders/work-order-status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { WorkOrderAnalytics, WorkOrderStatus } from "@/types";
@@ -96,12 +97,12 @@ export function StatusBarChart({
           ))}
         </output>
       ) : total === 0 ? (
-        <div className="mt-4 rounded-md border border-dashed border-border-strong px-4 py-8 text-center">
-          <p className="text-sm font-medium text-foreground">No data yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Status counts appear after the first work order is created.
-          </p>
-        </div>
+        <EmptyState
+          compact
+          className="mt-4"
+          title="No data yet"
+          description="Status counts appear after the first work order is created."
+        />
       ) : (
         <ul className="mt-5 space-y-3.5">
           {rows.map((row) => {

@@ -335,8 +335,7 @@ export function CreateRequestForm() {
                   className="flex min-w-0 items-center gap-3 rounded-md border border-border bg-surface-muted p-2"
                 >
                   {file.type.startsWith("image/") ? (
-                    // Previews are local object URLs and need no remote image optimization.
-                    // eslint-disable-next-line @next/next/no-img-element
+                    // biome-ignore lint/performance/noImgElement: local blob preview
                     <img
                       src={previewUrls[index]}
                       alt="Attachment preview"

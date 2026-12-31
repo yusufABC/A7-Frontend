@@ -1,15 +1,6 @@
 "use client";
 
-import { Loader2, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { toast } from "@/components/ui/toast";
 import { useServiceActions } from "@/hooks/service/use-admin-services";
 import { getApiErrorMessage } from "@/lib/apiError";
@@ -50,51 +41,16 @@ export function DeleteServiceDialog({
   };
 
   return (
-    <Dialog
+    <ConfirmDialog
       open={open}
-      onOpenChange={(next) => {
-        if (!pending) onOpenChange(next);
-      }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {service ? `Delete ${service.name}?` : "Delete service?"}
-          </DialogTitle>
-          <DialogDescription>
-            Removed from the public catalog; existing requests keep their
-            snapshot.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={pending}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={handleDelete}
-            disabled={pending || !service}
-          >
-            {pending ? (
-              <>
-                <Loader2 aria-hidden="true" className="animate-spin" />
-                Deleting
-              </>
-            ) : (
-              <>
-                <Trash2 aria-hidden="true" />
-                Delete service
-              </>
-            )}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      onOpenChange={onOpenChange}
+      title={service ? `Delete ${service.name}?` : "Delete service?"}
+      description="Removed from the public catalog; existing requests keep their snapshot."
+      confirmLabel="Delete service"
+      pendingLabel="Deleting"
+      onConfirm={handleDelete}
+      isPending={pending}
+      tone="destructive"
+    />
   );
 }

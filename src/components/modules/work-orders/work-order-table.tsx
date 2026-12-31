@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ErrorPanel } from "@/components/modules/public/error-panel";
+import { EmptyState } from "@/components/common/empty-state";
+import { ErrorState } from "@/components/common/error-state";
 import { WorkOrderStatusBadge } from "@/components/modules/work-orders/work-order-status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +51,7 @@ export function WorkOrderTable({ basePath }: { basePath: string }) {
 
   if (query.isError && !query.data) {
     return (
-      <ErrorPanel
+      <ErrorState
         title="Can't load work orders."
         message={getApiErrorMessage(query.error)}
         onRetry={() => void query.refetch()}
@@ -116,16 +117,14 @@ export function WorkOrderTable({ basePath }: { basePath: string }) {
       ) : null}
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border-strong bg-surface p-8 text-center">
-          <h2 className="text-md font-semibold text-foreground">
-            No work orders found
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {search || status
+        <EmptyState
+          title="No work orders found"
+          description={
+            search || status
               ? "Change the search or status filter."
-              : "Approved service requests will appear here."}
-          </p>
-        </div>
+              : "Approved service requests will appear here."
+          }
+        />
       ) : (
         <div className="rounded-lg border border-border bg-surface">
           <Table>
