@@ -96,7 +96,15 @@ export type {
   Payment,
   PaymentStatus,
 } from "./payment.type";
-export type { Service } from "./service.type";
+export type {
+  CreateServicePayload,
+  Service,
+  ServiceActiveFilter,
+  ServiceListParams,
+  ServiceSortField,
+  ServiceSortOrder,
+  UpdateServicePayload,
+} from "./service.type";
 export type {
   ServiceRequest,
   ServiceRequestAssignment,

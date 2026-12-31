@@ -15,9 +15,13 @@ export const queryKeys = {
     detail: (id: string) => ["users", "detail", id] as const,
   },
   services: {
+    root: () => ["services"] as const,
     all: () => ["services", "list"] as const,
     list: (params: Record<string, unknown> = {}) =>
       ["services", "list", params] as const,
+    adminAll: () => ["services", "admin"] as const,
+    adminList: (params: Record<string, unknown> = {}) =>
+      ["services", "admin", params] as const,
     detail: (id: string) => ["services", "detail", id] as const,
   },
   serviceRequests: {
