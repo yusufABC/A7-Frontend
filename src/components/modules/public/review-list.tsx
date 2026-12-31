@@ -7,7 +7,7 @@ import { UserAvatar } from "@/components/modules/public/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useTechnicianFeedbacks } from "@/hooks/technician";
+import { useTechnicianFeedbacks } from "@/hooks/feedback.hook";
 import { getApiErrorMessage } from "@/lib/apiError";
 import { formatDate } from "@/lib/format";
 

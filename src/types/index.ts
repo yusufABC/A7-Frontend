@@ -35,6 +35,14 @@ export type {
   WorkOrderEstimate,
 } from "./estimate.type";
 export type {
+  FeedbackListParams,
+  FeedbackSortField,
+  FeedbackSortOrder,
+  SubmitFeedbackPayload,
+  TechnicianFeedback,
+  WorkOrderFeedback,
+} from "./feedback.type";
+export type {
   CustomerInvoiceListItem,
   InvoiceCustomerSummary,
   InvoiceItem,
@@ -98,7 +106,6 @@ export type {
   WorkOrderAttachment,
   WorkOrderCustomer,
   WorkOrderDetail,
-  WorkOrderFeedback,
   WorkOrderListItem,
   WorkOrderListParams,
   WorkOrderRequestDetail,

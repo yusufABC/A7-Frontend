@@ -30,14 +30,4 @@ export interface PublicTechnician {
   totalReviews: number;
 }
 
-/** Row shape from `GET /technicians/:id/feedbacks`. */
-export interface TechnicianFeedback {
-  id: string;
-  rating: number;
-  comment: string | null;
-  createdAt: string;
-  customer: {
-    name: string;
-    imageUrl: string;
-  };
-}
+export type { TechnicianFeedback } from "./feedback.type";

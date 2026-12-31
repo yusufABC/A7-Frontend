@@ -1,4 +1,5 @@
 import type { WorkOrderEstimate } from "./estimate.type";
+import type { WorkOrderFeedback } from "./feedback.type";
 import type { WorkOrderInvoice } from "./invoice.type";
 
 export type {
@@ -7,6 +8,7 @@ export type {
   EstimateStatus,
   WorkOrderEstimate,
 } from "./estimate.type";
+export type { WorkOrderFeedback } from "./feedback.type";
 export type {
   InvoiceItem,
   InvoiceStatus,
@@ -146,13 +148,6 @@ export interface WorkOrderServiceReport {
   attachments: WorkOrderAttachment[] | null;
   createdAt: string;
   items: ServiceReportItem[];
-}
-
-export interface WorkOrderFeedback {
-  id: string;
-  rating: number;
-  comment: string | null;
-  createdAt: string;
 }
 
 export interface WorkOrderDetail extends WorkOrderSummary {

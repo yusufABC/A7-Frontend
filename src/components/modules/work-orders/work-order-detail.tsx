@@ -3,6 +3,7 @@
 import { CircleAlert, FileQuestion, MapPin, Paperclip } from "lucide-react";
 import Link from "next/link";
 import { EstimateList } from "@/components/modules/estimates/estimate-list";
+import { FeedbackCard } from "@/components/modules/feedback/feedback-card";
 import { InvoiceCard } from "@/components/modules/invoices/invoice-card";
 import { ErrorPanel } from "@/components/modules/public/error-panel";
 import { ServiceReportForm } from "@/components/modules/work-orders/service-report-form";
@@ -357,6 +358,16 @@ export function WorkOrderDetail({
             </DetailSection>
           ) : null}
 
+          {user?.role === "CUSTOMER" && showInvoice ? (
+            <FeedbackCard
+              workOrderId={workOrder.id}
+              status={workOrder.status}
+              invoiceStatus={workOrder.invoice?.status ?? null}
+              feedback={workOrder.feedback}
+              onRefetch={() => void query.refetch()}
+            />
+          ) : null}
+
           {workOrder.serviceReport ? (
             <DetailSection title="Service report">
               <dl className="grid gap-4 sm:grid-cols-2">
@@ -491,7 +502,7 @@ export function WorkOrderDetail({
               </ul>
             </DetailSection>
           ) : null}
-          {workOrder.feedback ? (
+          {workOrder.feedback && user?.role !== "CUSTOMER" ? (
             <DetailSection title="Customer feedback">
               <p className="font-mono text-sm tabular-nums text-foreground">
                 {workOrder.feedback.rating} / 5

@@ -8,6 +8,11 @@ const quantityFormatter = new Intl.NumberFormat("en-BD", {
   maximumFractionDigits: 3,
 });
 
+const ratingFormatter = new Intl.NumberFormat("en-BD", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 2,
+});
+
 const dateFormatter = new Intl.DateTimeFormat("en-BD", {
   day: "2-digit",
   month: "short",
@@ -31,6 +36,15 @@ export function toNumber(value: number | string | null | undefined): number {
 
 export function formatMoney(value: number | string | null | undefined): string {
   return moneyFormatter.format(toNumber(value));
+}
+
+/** Average rating rounded to 1–2 decimals for display. */
+export function formatRating(
+  value: number | string | null | undefined,
+): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? ratingFormatter.format(parsed) : "—";
 }
 
 /** Quantities are decimals too; drop trailing zeros for display. */
