@@ -84,6 +84,18 @@ export type {
   TechnicianWorkingDays,
 } from "./technician.type";
 export type {
+  ApproveTechnicianApplicationPayload,
+  CreateTechnicianApplicationPayload,
+  RejectTechnicianApplicationPayload,
+  TechnicianApplication,
+  TechnicianApplicationFile,
+  TechnicianApplicationListParams,
+  TechnicianApplicationSortField,
+  TechnicianApplicationStatus,
+  TechnicianApplicationUser,
+  TechnicianWorkingDays as ApplicationWorkingDays,
+} from "./technician-application.type";
+export type {
   AuthProvider,
   MeUser,
   Role,

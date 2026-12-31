@@ -21,6 +21,11 @@ export const queryKeys = {
   technicians: {
     public: (id: string) => ["technicians", "public", id] as const,
   },
+  technicianApplications: {
+    me: ["technician-applications", "me"] as const,
+    list: (params: Record<string, unknown> = {}) =>
+      ["technician-applications", "list", params] as const,
+  },
   feedbacks: {
     all: () => ["feedbacks"] as const,
     technician: (id: string, params: Record<string, unknown> = {}) =>

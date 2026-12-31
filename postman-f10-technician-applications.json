@@ -1,0 +1,118 @@
+{
+  "info": {
+    "name": "FSMS F10 - Technician Applications",
+    "description": "Copy-paste instructions: 1) Start backend on http://localhost:5000 and frontend on http://localhost:3000. 2) Set the collection variables baseUrl and accessToken. 3) Login with a CUSTOMER account, copy the accessToken, then call my applications. 4) For multipart create, use form-data fields data, resume, and additionalFiles. 5) Login as ADMIN for list, approve, and reject endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "applicationId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Customer - My applications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technician-applications/me",
+          "host": ["{{baseUrl}}"],
+          "path": ["technician-applications", "me"]
+        }
+      }
+    },
+    {
+      "name": "Customer - Create application",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "data",
+              "value": "{\"professionalTitle\":\"AC Technician\",\"yearsOfExperience\":4,\"bio\":\"Experienced field technician\",\"skills\":[\"AC Repair\",\"Electrical\"],\"serviceAreas\":[\"Dhaka\",\"Gazipur\"],\"workingDays\":{\"sun\":true,\"mon\":true,\"tue\":true,\"wed\":true,\"thu\":true,\"fri\":false,\"sat\":true},\"preferredHours\":\"09:00-18:00\"}",
+              "type": "text"
+            },
+            { "key": "resume", "type": "file", "src": [] },
+            { "key": "additionalFiles", "type": "file", "src": [] }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/technician-applications",
+          "host": ["{{baseUrl}}"],
+          "path": ["technician-applications"]
+        }
+      }
+    },
+    {
+      "name": "Customer - Withdraw application",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technician-applications/{{applicationId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["technician-applications", "{{applicationId}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin - List applications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technician-applications?page=1&limit=10&status=PENDING&sortBy=createdAt&sortOrder=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["technician-applications"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "status", "value": "PENDING" },
+            { "key": "searchTerm", "value": "", "disabled": true },
+            { "key": "sortBy", "value": "createdAt" },
+            { "key": "sortOrder", "value": "desc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - Approve application",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reviewNote\": \"Documents verified.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/technician-applications/{{applicationId}}/approve",
+          "host": ["{{baseUrl}}"],
+          "path": ["technician-applications", "{{applicationId}}", "approve"]
+        }
+      }
+    },
+    {
+      "name": "Admin - Reject application",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reviewNote\": \"Certificate is unreadable. Upload a clearer copy.\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/technician-applications/{{applicationId}}/reject",
+          "host": ["{{baseUrl}}"],
+          "path": ["technician-applications", "{{applicationId}}", "reject"]
+        }
+      }
+    }
+  ]
+}
