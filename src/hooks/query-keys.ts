@@ -6,6 +6,14 @@ export const queryKeys = {
   auth: {
     me: () => ["auth", "me"] as const,
   },
+  users: {
+    all: () => ["users"] as const,
+    me: () => ["users", "me"] as const,
+    lists: () => ["users", "list"] as const,
+    list: (params: Record<string, unknown> = {}) =>
+      ["users", "list", params] as const,
+    detail: (id: string) => ["users", "detail", id] as const,
+  },
   services: {
     all: () => ["services", "list"] as const,
     list: (params: Record<string, unknown> = {}) =>

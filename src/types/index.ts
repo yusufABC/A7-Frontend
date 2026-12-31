@@ -106,10 +106,21 @@ export type {
   MeUser,
   Role,
   TechnicianSummary,
+  UpdateAddressPayload,
+  UpdateProfilePayload,
+  UpdateUserRolePayload,
   User,
+  UserListParams,
+  UserSortField,
   UserStatus,
 } from "./user.type";
-export { ROLE_LABELS } from "./user.type";
+export {
+  AUTH_PROVIDER_LABELS,
+  ROLE_LABELS,
+  ROLES,
+  USER_STATUS_LABELS,
+  USER_STATUSES,
+} from "./user.type";
 export type {
   AppointmentStatus,
   AssignmentListParams,

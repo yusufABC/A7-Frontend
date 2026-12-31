@@ -17,10 +17,13 @@ export interface User {
   needPasswordChange: boolean;
   phone: string | null;
   imageUrl: string;
+  imagePublicId: string;
   addressLine: string | null;
   city: string | null;
   district: string | null;
   postalCode: string | null;
+  isDeleted: boolean;
+  deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -41,9 +44,58 @@ export interface MeUser extends User {
   technician: TechnicianSummary | null;
 }
 
+export interface UpdateProfilePayload {
+  name?: string;
+  phone?: string;
+}
+
+export interface UpdateAddressPayload {
+  addressLine?: string;
+  city?: string;
+  district?: string;
+  postalCode?: string;
+}
+
+export type UserSortField =
+  | "name"
+  | "email"
+  | "role"
+  | "status"
+  | "createdAt"
+  | "updatedAt";
+
+export interface UserListParams {
+  page?: number;
+  limit?: number;
+  searchTerm?: string;
+  role?: Role;
+  status?: UserStatus;
+  sortBy?: UserSortField;
+  sortOrder?: "asc" | "desc";
+}
+
+export interface UpdateUserRolePayload {
+  role: Role;
+}
+
+export const ROLES: Role[] = ["CUSTOMER", "TECHNICIAN", "MANAGER", "ADMIN"];
+
 export const ROLE_LABELS: Record<Role, string> = {
   CUSTOMER: "Customer",
   TECHNICIAN: "Technician",
   MANAGER: "Manager",
   ADMIN: "Admin",
+};
+
+export const USER_STATUSES: UserStatus[] = ["ACTIVE", "SUSPENDED", "DELETED"];
+
+export const USER_STATUS_LABELS: Record<UserStatus, string> = {
+  ACTIVE: "Active",
+  SUSPENDED: "Suspended",
+  DELETED: "Deleted",
+};
+
+export const AUTH_PROVIDER_LABELS: Record<AuthProvider, string> = {
+  GOOGLE: "Google",
+  CREDENTIAL: "Email and password",
 };

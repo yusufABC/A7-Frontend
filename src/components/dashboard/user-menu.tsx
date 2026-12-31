@@ -56,9 +56,18 @@ export function UserMenu({ user }: { user: MeUser }) {
       >
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary font-mono text-xs font-semibold text-secondary-foreground"
+          className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-secondary font-mono text-xs font-semibold text-secondary-foreground"
         >
-          {getInitials(user.name)}
+          {user.imageUrl ? (
+            // biome-ignore lint/performance/noImgElement: avatar hosts are not declared in next.config
+            <img
+              src={user.imageUrl}
+              alt=""
+              className="size-full object-cover"
+            />
+          ) : (
+            getInitials(user.name)
+          )}
         </span>
 
         <span className="hidden min-w-0 flex-col leading-tight sm:flex">
