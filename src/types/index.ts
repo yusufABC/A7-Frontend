@@ -79,9 +79,15 @@ export type {
 } from "./service-request.type";
 export type { SidebarGroup, SidebarItem } from "./sidebar.type";
 export type {
+  AdminTechnicianListItem,
+  AdminUpdateTechnicianPayload,
+  MyTechnicianProfileSummary,
   PublicTechnician,
-  TechnicianFeedback,
+  TechnicianListParams,
+  TechnicianSortField,
+  TechnicianStats,
   TechnicianWorkingDays,
+  UpdateTechnicianProfilePayload,
 } from "./technician.type";
 export type {
   ApproveTechnicianApplicationPayload,

@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "FSMS F11 - Technician Profile",
+    "description": "Copy-paste instructions: 1) Start backend on http://localhost:5000. 2) Set baseUrl and accessToken collection variables. 3) Login as TECHNICIAN for profile/stats endpoints. 4) Login as ADMIN for list/edit/delete endpoints. 5) Public profile endpoints require no bearer token. 6) For soft delete, send only isDeleted=true; do not mix it with profile fields.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "technicianId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Technician - Get my profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technicians/me/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "me", "profile"]
+        }
+      }
+    },
+    {
+      "name": "Technician - Update my profile",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"professionalTitle\": \"Senior AC Technician\",\n  \"yearsOfExperience\": 6,\n  \"bio\": \"Experienced in residential and commercial cooling systems.\",\n  \"skills\": [\"AC Repair\",\"Electrical\"],\n  \"serviceAreas\": [\"Dhaka\",\"Gazipur\"],\n  \"workingDays\": {\"sun\": true, \"mon\": true, \"tue\": true, \"wed\": true, \"thu\": true, \"fri\": false, \"sat\": true},\n  \"preferredHours\": \"09:00-18:00\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/technicians/me/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "me", "profile"]
+        }
+      }
+    },
+    {
+      "name": "Technician - Get my stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technicians/me/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "me", "stats"]
+        }
+      }
+    },
+    {
+      "name": "Technician - Get my feedbacks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technicians/me/feedbacks?page=1&limit=10&sortBy=createdAt&sortOrder=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "me", "feedbacks"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "sortBy", "value": "createdAt" },
+            { "key": "sortOrder", "value": "desc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - List technicians",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technicians?page=1&limit=10&sortBy=createdAt&sortOrder=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "searchTerm", "value": "", "disabled": true },
+            { "key": "sortBy", "value": "createdAt" },
+            { "key": "sortOrder", "value": "desc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin - Update technician profile",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"professionalTitle\": \"Lead AC Technician\",\n  \"yearsOfExperience\": 8,\n  \"skills\": [\"AC Repair\",\"Refrigeration\"],\n  \"serviceAreas\": [\"Dhaka\"]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/technicians/{{technicianId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "{{technicianId}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin - Soft delete technician",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"isDeleted\": true\n}" },
+        "url": {
+          "raw": "{{baseUrl}}/technicians/{{technicianId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "{{technicianId}}"]
+        }
+      }
+    },
+    {
+      "name": "Public - Get technician profile",
+      "auth": { "type": "noauth" },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technicians/{{technicianId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "{{technicianId}}"]
+        }
+      }
+    },
+    {
+      "name": "Public - Get technician feedbacks",
+      "auth": { "type": "noauth" },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/technicians/{{technicianId}}/feedbacks?page=1&limit=10&sortBy=createdAt&sortOrder=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["technicians", "{{technicianId}}", "feedbacks"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "sortBy", "value": "createdAt" },
+            { "key": "sortOrder", "value": "desc" }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -19,7 +19,12 @@ export const queryKeys = {
     detail: (id: string) => ["service-requests", "detail", id] as const,
   },
   technicians: {
+    all: () => ["technicians"] as const,
     public: (id: string) => ["technicians", "public", id] as const,
+    myProfile: () => ["technicians", "me", "profile"] as const,
+    myStats: () => ["technicians", "me", "stats"] as const,
+    list: (params: Record<string, unknown> = {}) =>
+      ["technicians", "list", params] as const,
   },
   technicianApplications: {
     me: ["technician-applications", "me"] as const,
