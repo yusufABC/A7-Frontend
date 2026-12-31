@@ -1,0 +1,95 @@
+{
+  "info": {
+    "name": "FSMS F13 - Notifications",
+    "description": "Copy-paste instructions: 1) Start the backend on http://localhost:5000. 2) Import this collection and set collection variables baseUrl and accessToken. 3) Any signed-in role can call these endpoints; each user only sees and updates their own notifications. 4) To get an accessToken, call POST {{baseUrl}}/auth/login with an email and password, then copy data.accessToken into accessToken (cookies also work). 5) Run Notifications - List all first, copy one returned notification id into notificationId, then run Mark one as read. 6) isRead must be sent as the string true or false. 7) category is one of ASSIGNMENT, ESTIMATE, PAYMENT, COMPLETION. 8) read-all ignores filters and marks every unread notification of the signed-in user as read.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "notificationId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Notifications - List all",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/notifications?page=1&limit=10&sortBy=createdAt&sortOrder=desc",
+          "host": ["{{baseUrl}}"],
+          "path": ["notifications"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "sortBy", "value": "createdAt" },
+            { "key": "sortOrder", "value": "desc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Notifications - List unread (bell)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/notifications?page=1&limit=5&isRead=false",
+          "host": ["{{baseUrl}}"],
+          "path": ["notifications"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "5" },
+            { "key": "isRead", "value": "false" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Notifications - Filter unread by category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/notifications?page=1&limit=10&isRead=false&category=ASSIGNMENT",
+          "host": ["{{baseUrl}}"],
+          "path": ["notifications"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "isRead", "value": "false" },
+            { "key": "category", "value": "ASSIGNMENT" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Notifications - Mark one as read",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+          "host": ["{{baseUrl}}"],
+          "path": ["notifications", "{{notificationId}}", "read"]
+        }
+      }
+    },
+    {
+      "name": "Notifications - Mark all as read",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/notifications/read-all",
+          "host": ["{{baseUrl}}"],
+          "path": ["notifications", "read-all"]
+        }
+      }
+    }
+  ]
+}

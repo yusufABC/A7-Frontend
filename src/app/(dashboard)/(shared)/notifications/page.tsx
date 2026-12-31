@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { RoutePlaceholder } from "@/components/dashboard/route-placeholder";
+import { NotificationList } from "@/components/modules/notifications/notification-list";
 
 export const metadata: Metadata = { title: "Notifications" };
 
 export default function NotificationsPage() {
-  return (
-    <RoutePlaceholder
-      title="Notifications"
-      feature="F13"
-      description="Status changes, assignments, and payment events arrive here in one feed."
-    />
-  );
+  return <NotificationList />;
 }

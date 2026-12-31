@@ -1,8 +1,8 @@
 "use client";
 
 import { Menu } from "lucide-react";
-import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { UserMenu } from "@/components/dashboard/user-menu";
+import { NotificationBell } from "@/components/modules/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import type { MeUser } from "@/types";
 
@@ -41,7 +41,7 @@ export function DashboardTopbar({
           {title}
         </p>
 
-        <NotificationBell />
+        <NotificationBell role={user.role} />
 
         <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
 

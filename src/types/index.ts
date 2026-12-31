@@ -56,6 +56,19 @@ export type {
   WorkOrderInvoice,
 } from "./invoice.type";
 export type {
+  Notification,
+  NotificationCategory,
+  NotificationListParams,
+  NotificationListResult,
+  NotificationReadFilter,
+  NotificationSortField,
+  NotificationSortOrder,
+} from "./notification.type";
+export {
+  NOTIFICATION_CATEGORIES,
+  NOTIFICATION_CATEGORY_LABELS,
+} from "./notification.type";
+export type {
   BkashCheckoutResponse,
   Payment,
   PaymentStatus,

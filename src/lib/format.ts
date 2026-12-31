@@ -27,6 +27,11 @@ const dateTimeFormatter = new Intl.DateTimeFormat("en-BD", {
   minute: "2-digit",
 });
 
+const relativeTimeFormatter = new Intl.RelativeTimeFormat("en", {
+  numeric: "auto",
+  style: "narrow",
+});
+
 /** Backend Decimal fields arrive as strings; accept both shapes. */
 export function toNumber(value: number | string | null | undefined): number {
   if (value === null || value === undefined) return 0;
@@ -77,6 +82,53 @@ export function formatDateTime(
   if (!value) return "—";
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : dateTimeFormatter.format(date);
+}
+
+/** Compact relative time for feeds: "2m ago", "yesterday", "3d ago". */
+export function formatRelativeTime(
+  value: string | Date | null | undefined,
+  now: Date = new Date(),
+): string {
+  if (!value) return "—";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  const diffSeconds = Math.round((date.getTime() - now.getTime()) / 1000);
+  const absSeconds = Math.abs(diffSeconds);
+  const daySeconds = 24 * 60 * 60;
+
+  if (absSeconds < 45) return relativeTimeFormatter.format(0, "second");
+  if (absSeconds < 60 * 60) {
+    return relativeTimeFormatter.format(Math.round(diffSeconds / 60), "minute");
+  }
+  if (absSeconds < daySeconds) {
+    return relativeTimeFormatter.format(
+      Math.round(diffSeconds / (60 * 60)),
+      "hour",
+    );
+  }
+  if (absSeconds < 7 * daySeconds) {
+    return relativeTimeFormatter.format(
+      Math.round(diffSeconds / daySeconds),
+      "day",
+    );
+  }
+  if (absSeconds < 30 * daySeconds) {
+    return relativeTimeFormatter.format(
+      Math.round(diffSeconds / (7 * daySeconds)),
+      "week",
+    );
+  }
+  if (absSeconds < 365 * daySeconds) {
+    return relativeTimeFormatter.format(
+      Math.round(diffSeconds / (30 * daySeconds)),
+      "month",
+    );
+  }
+  return relativeTimeFormatter.format(
+    Math.round(diffSeconds / (365 * daySeconds)),
+    "year",
+  );
 }
 
 /** Minutes to a compact "1h 30m" label for table cells. */

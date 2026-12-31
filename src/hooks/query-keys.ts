@@ -62,6 +62,13 @@ export const queryKeys = {
     payments: (invoiceId: string) =>
       ["invoices", "payments", invoiceId] as const,
   },
+  notifications: {
+    all: () => ["notifications"] as const,
+    lists: () => ["notifications", "list"] as const,
+    list: (params: Record<string, unknown> = {}) =>
+      ["notifications", "list", params] as const,
+    unread: () => ["notifications", "unread"] as const,
+  },
   // Owned by F05/F14; declared here so F04 can invalidate them precisely.
   workOrders: {
     all: () => ["work-orders"] as const,
